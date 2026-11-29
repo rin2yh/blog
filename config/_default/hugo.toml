@@ -1,5 +1,5 @@
 baseURL = 'https://rin2yh.com/'
-languageCode = 'ja'
+locale = 'ja'
 title = 'りんりんのメモ帳'
 theme = 'stack-liquid-glass'
 
