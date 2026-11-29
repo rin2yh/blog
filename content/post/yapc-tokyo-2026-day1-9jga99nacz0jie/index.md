@@ -82,8 +82,10 @@ https://slide.ogadra.com/still-want-redundant-dns/1
 CIでもGPUが必要だったり、イメージも重かったり、難しいポイントがたくさんありました。
 しかし、それらの辛みを解決する方法を検証・比較した上で選定しており、学びになりました。
 
+<!-- textlint-disable ja-technical-writing/ja-no-weak-phrase -->
 インフラ屋さんではありません。構築することはないかもしれません。
 運用で目にすることもあるかもしれませんし、事例の1つとして頭の中に持っておきたいなと思いました。
+<!-- textlint-enable ja-technical-writing/ja-no-weak-phrase -->
 片隅にでもあれば、考え方や類似の要件の際に選択肢を増やすこともできます。
 
 まだまだ理解の及ばない範囲も全然ありましたが、おもしろかったです！
