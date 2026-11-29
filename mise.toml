@@ -10,19 +10,23 @@ run = 'CGO_ENABLED=1 go install -tags extended github.com/gohugoio/hugo@latest'
 
 [tasks.post]
 description = 'タイトル-ランダムslugで新しい記事を作成する'
-run = 'go run ./cmd/post {{ arg(i=0) }}'
+usage = 'arg "<title>"'
+run = 'go run ./cmd/post "${usage_title?}"'
 
 [tasks.external]
 description = '外部記事用のテンプレートで新しい記事を作成する'
-run = 'go run ./cmd/post {{ arg(i=0) }} external'
+usage = 'arg "<title>"'
+run = 'go run ./cmd/post "${usage_title?}" external'
 
 [tasks.conf]
 description = 'カンファレンスレポート用のテンプレートで新しい記事を作成する'
-run = 'go run ./cmd/post {{ arg(i=0) }} conference'
+usage = 'arg "<title>"'
+run = 'go run ./cmd/post "${usage_title?}" conference'
 
 [tasks.slidesync]
 description = 'slidesリポジトリのデッキから未掲載の登壇記事を生成する（手元確認用。CIはsync-slidesで走る）'
-run = 'go run ./cmd/slidesync {{ arg(i=0) }}'
+usage = 'arg "<slides_repo>"'
+run = 'go run ./cmd/slidesync "${usage_slides_repo?}"'
 
 [tasks.serve]
 description = 'Hugoでサーバを起動する'
@@ -35,9 +39,19 @@ run = 'npm install --ignore-scripts --no-package-lock --no-audit --no-fund'
 [tasks.lint]
 depends = ['lint:setup']
 description = 'textlintで記事を検査する（過去記事は.textlintignoreで除外）'
-run = 'npm run lint -- {{arg(name="files", var=true, default="content/**/*.md")}}'
+usage = 'arg "[files]" var=#true default="content/**/*.md"'
+run = '''
+#!/usr/bin/env bash
+eval "files=(${usage_files?})"
+npm run lint -- "${files[@]}"
+'''
 
 [tasks."lint:fix"]
 depends = ['lint:setup']
 description = 'textlintで自動修正可能な問題を修正する'
-run = 'npm run lint:fix -- {{arg(name="files", var=true, default="content/**/*.md")}}'
+usage = 'arg "[files]" var=#true default="content/**/*.md"'
+run = '''
+#!/usr/bin/env bash
+eval "files=(${usage_files?})"
+npm run lint:fix -- "${files[@]}"
+'''
