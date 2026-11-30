@@ -107,7 +107,8 @@ https://slides.l4ph.moe/2026-11-28-yapc-tokyo-2026/#title
 前半は認知負荷を理論ベースで分解し、そこからどうしたいかを導く過程がスムーズで、納得感がありました。
 開発者体験の向上にとどまらず、ステークホルダーを巻き込むフィードバックサイクルの構築へと展開していて、感銘を受けました。
 
-後半の技術戦略では、問題を見極める力に加えて理論と実践の組み合わせがふんだんに盛り込まれていて、とてもわかりやすかったです。
+後半の技術戦略も、とてもわかりやすかったです。
+本質的な課題を見極めた上で、理論と実践をうまく組み合わせて解決していく進め方に、自分が目指したいリードの姿を感じました。
 
 資料：
 https://speakerdeck.com/miyamu/kaihatsusha-50-hito-10-ban-commit-chou-no-kyouyuu-o-bunri-suru-made-ninchi-fuka-o-herashi-kikai-o-fuyasu-tekku-rido-no-gijutsu-senryaku
