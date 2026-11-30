@@ -1,4 +1,5 @@
 +++
+date = '2026-12-01T00:10:36+09:00'
 title = 'YAPC::Tokyo 2026に参加しました！'
 categories = ['idea']
 tags = ['conference', 'YAPC']
