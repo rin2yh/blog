@@ -1,4 +1,5 @@
 +++
+date = '2026-12-09T10:33:00+09:00'
 draft = false
 title = 'GoだけでIME切り替えCLIを再発明した'
 categories = ['tech', 'external']
