@@ -1,15 +1,15 @@
 // public/ をローカル配信し、変更された記事ページを Playwright (Chromium) でスクショする。
 // デスクトップ/モバイル幅の PNG と、それを並べた report.md を OUT_DIR/<slug>/ に書き出す。
 import { createServer } from 'node:http';
-import { appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // env vars
 const URL = process.env.URL;
+const SLUG = process.env.SLUG;
 const PUBLIC_DIR = process.env.PUBLIC_DIR || 'public';
 const PORT = Number(process.env.PORT || 1313);
 const OUT_DIR = process.env.OUT_DIR;
-const GITHUB_OUTPUT = process.env.GITHUB_OUTPUT;
 const HEAD_SHA = process.env.HEAD_SHA || '';
 
 // sub functions
@@ -23,11 +23,6 @@ async function startServer() {
     })
   );
   return new Promise((ready) => server.listen(PORT, '127.0.0.1', () => ready(server)));
-}
-
-function getSlugFromUrl(u) {
-  // /post/foo/ -> foo
-  return u.split('/').filter(Boolean).at(-1) || 'index';
 }
 
 async function captureScreenshot(browser, target, dir, viewport) {
@@ -59,8 +54,7 @@ function buildReport(viewports) {
 const { chromium } = await import('playwright');
 const server = await startServer();
 const browser = await chromium.launch();
-const slug = getSlugFromUrl(URL);
-const dir = join(OUT_DIR, slug);
+const dir = join(OUT_DIR, SLUG);
 await mkdir(dir, { recursive: true });
 const target = `http://127.0.0.1:${PORT}${URL}`;
 
@@ -74,7 +68,6 @@ try {
     await captureScreenshot(browser, target, dir, viewport);
   }
   await writeFile(join(dir, 'report.md'), buildReport(VIEWPORTS));
-  await appendFile(GITHUB_OUTPUT, `slug=${slug}\n`);
 } finally {
   await browser.close();
   server.close();

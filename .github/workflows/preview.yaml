@@ -22,28 +22,25 @@ jobs:
     permissions:
       contents: read
     outputs:
-      urls: ${{ steps.urls.outputs.urls }}
+      articles: ${{ steps.articles.outputs.articles }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: recursive
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Compute changed article URLs
-        id: urls
+      - name: Compute changed articles
+        id: articles
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          bash .github/preview/changed-urls.sh \
-            | jq -Rsc 'split("\n") | map(select(length > 0))' \
-            | sed 's/^/urls=/' >> "${GITHUB_OUTPUT}"
+        run: echo "articles=$(bash .github/preview/changed-articles.sh)" >> "${GITHUB_OUTPUT}"
 
   preview:
+    name: preview (${{ matrix.slug }})
     needs: prepare
-    if: needs.prepare.outputs.urls != '[]'
+    if: needs.prepare.outputs.articles != '[]'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -52,7 +49,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        url: ${{ fromJSON(needs.prepare.outputs.urls) }}
+        include: ${{ fromJSON(needs.prepare.outputs.articles) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,9 +82,9 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Screenshot article
-        id: shoot
         env:
           URL: ${{ matrix.url }}
+          SLUG: ${{ matrix.slug }}
           PORT: '1313'
           PUBLIC_DIR: public
           OUT_DIR: ${{ runner.temp }}/shots
@@ -97,13 +94,13 @@ jobs:
       - name: Upload preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: preview-${{ steps.shoot.outputs.slug }}
+          name: preview-${{ matrix.slug }}
           path: ${{ runner.temp }}/shots # <slug>/ ごと入れて、ダウンロード後も記事ごとに分かれるようにする
           if-no-files-found: error
 
   publish:
     needs: [prepare, preview]
-    if: needs.prepare.outputs.urls != '[]'
+    if: needs.prepare.outputs.articles != '[]'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
