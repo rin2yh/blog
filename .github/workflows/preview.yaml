@@ -107,39 +107,84 @@ jobs:
           archive: false
           if-no-files-found: error
 
-  comment:
+  publish:
     needs: [prepare, preview]
     if: needs.prepare.outputs.urls != '[]'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      actions: read
-      pull-requests: write
+      actions: read # スクリーンショットのダウンロード
+      contents: write # PR artifact への画像アップロード
+      pull-requests: write # PR artifact の作成とコメント
     steps:
-      - name: Collect Artifact URLs
+      - name: Download screenshots
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*--*.png'
+          path: ${{ runner.temp }}/shots
+          merge-multiple: true
+
+      - name: Install gh-pr-artifact
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-pr-artifact --pin v0.5.1
+
+      - name: Publish PR artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: '1'
           REPOSITORY: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-          ARTIFACT_URLS_FILE: ${{ runner.temp }}/artifact-urls.json
+          URLS_JSON: ${{ needs.prepare.outputs.urls }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SHOTS_DIR: ${{ runner.temp }}/shots
+          LINKS_FILE: ${{ runner.temp }}/links.tsv
         run: |
-          gh api --paginate "repos/${REPOSITORY}/actions/runs/${RUN_ID}/artifacts?per_page=100" \
-            | jq -s --arg repository "${REPOSITORY}" --arg run_id "${RUN_ID}" '
-                [.[].artifacts[]
-                  | select(.expired == false)
-                  | {
-                      key: .name,
-                      value: ("https://github.com/" + $repository + "/actions/runs/" + $run_id + "/artifacts/" + (.id | tostring))
-                    }
-                ]
-                | from_entries
-              ' > "${ARTIFACT_URLS_FILE}"
+          : > "${LINKS_FILE}"
+          while IFS= read -r url; do
+            slug="${url%/}"
+            slug="${slug##*/}"
+            desktop="$(find "${SHOTS_DIR}" -type f -name "desktop--${slug}.png" -print -quit)"
+            mobile="$(find "${SHOTS_DIR}" -type f -name "mobile--${slug}.png" -print -quit)"
+            if [[ -z "${desktop}" || -z "${mobile}" ]]; then
+              echo "::error::${slug} のスクリーンショットが見つかりません"
+              exit 1
+            fi
+
+            # 画像は --body-file からの相対パスで参照する
+            dir="${RUNNER_TEMP}/report/${slug}"
+            mkdir -p "${dir}"
+            cp "${desktop}" "${dir}/desktop.png"
+            cp "${mobile}" "${dir}/mobile.png"
+            report="${dir}/report.md"
+            {
+              echo "# 📝 ${url}"
+              echo
+              echo "## Desktop"
+              echo
+              echo "![Desktop](./desktop.png)"
+              echo
+              echo "## Mobile"
+              echo
+              echo "![Mobile](./mobile.png)"
+              echo
+              echo "<sub>下書き・未来日付の記事も含めてビルドしています。コミット \`${HEAD_SHA:0:7}\` 時点のプレビューです。</sub>"
+            } > "${report}"
+
+            # 同じ名前で publish すると既存の artifact が新しい版で更新される
+            result="$(gh pr-artifact publish "${PR}" --repo "${REPOSITORY}" \
+              --name "preview-${slug}" \
+              --body-file "${report}" \
+              --commit "${HEAD_SHA}" \
+              --attach "${dir}/desktop.png" \
+              --attach "${dir}/mobile.png")"
+            number="$(cut -f2 <<< "${result}")"
+            printf '%s\t%s\n' "${url}" "https://github.com/${REPOSITORY}/pull/${PR}/artifacts/${number}" >> "${LINKS_FILE}"
+          done < <(jq -r '.[]' <<< "${URLS_JSON}")
 
       - name: Build comment
         env:
-          URLS_JSON: ${{ needs.prepare.outputs.urls }}
           COMMENT_FILE: ${{ runner.temp }}/comment.md
-          ARTIFACT_URLS_FILE: ${{ runner.temp }}/artifact-urls.json
+          LINKS_FILE: ${{ runner.temp }}/links.tsv
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # shellcheck disable=SC2016
@@ -147,20 +192,13 @@ jobs:
             echo '<!-- article-preview -->'
             echo "## 📝 記事プレビュー (PR #${PR})"
             echo
-
-            urls="$(jq -r '.[]' <<< "${URLS_JSON}")"
-            echo '| 記事 | Desktop | Mobile |'
-            echo '| --- | --- | --- |'
-            while IFS= read -r url; do
-              slug="${url%/}"
-              slug="${slug##*/}"
-              desktop_url="$(jq -er --arg key "desktop--${slug}.png" '.[$key]' "${ARTIFACT_URLS_FILE}")"
-              mobile_url="$(jq -er --arg key "mobile--${slug}.png" '.[$key]' "${ARTIFACT_URLS_FILE}")"
-              printf '| `%s` | [開く](%s) | [開く](%s) |\n' "${url}" "${desktop_url}" "${mobile_url}"
-            done <<< "${urls}"
-
+            echo '| 記事 | プレビュー |'
+            echo '| --- | --- |'
+            while IFS=$'\t' read -r url link; do
+              printf '| `%s` | [Artifacts で開く](%s) |\n' "${url}" "${link}"
+            done < "${LINKS_FILE}"
             echo
-            echo "<sub>下書き・未来日付の記事も含めてビルドしています。コミット \`${HEAD_SHA:0:7}\` 時点のプレビューです。</sub>"
+            echo "<sub>Desktop / Mobile のスクリーンショットを PR の Artifacts タブに載せています。コミット \`${HEAD_SHA:0:7}\` 時点のプレビューです。</sub>"
           } > "${COMMENT_FILE}"
 
       - name: Post/update sticky comment
