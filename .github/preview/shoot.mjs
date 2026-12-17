@@ -74,7 +74,7 @@ try {
     await captureScreenshot(browser, target, dir, viewport);
   }
   await writeFile(join(dir, 'report.md'), buildReport(VIEWPORTS));
-  await appendFile(GITHUB_OUTPUT, `slug=${slug}\ndir=${dir}\n`);
+  await appendFile(GITHUB_OUTPUT, `slug=${slug}\n`);
 } finally {
   await browser.close();
   server.close();
