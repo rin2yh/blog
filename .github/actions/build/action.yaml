@@ -19,7 +19,7 @@ runs:
   using: composite
   steps:
     - name: Setup Go
-      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: go.mod
 
@@ -30,7 +30,7 @@ runs:
     - name: Install Dart Sass
       shell: bash
       env:
-        DART_SASS_VERSION: 1.108.2
+        DART_SASS_VERSION: 1.109.0
       run: |
         curl -sLJO "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
         tar -C "${HOME}/.local" -xf "dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
@@ -40,7 +40,7 @@ runs:
     - name: Install Hugo
       uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
       with:
-        hugo-version: '0.170.0'
+        hugo-version: '0.172.0'
         extended: true
 
     - name: Verify installations
