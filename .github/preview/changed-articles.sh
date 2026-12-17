@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# 変更された記事ファイル (content/post/**) を Hugo の URL パス /post/<basename>/ に変換する。
+# 変更された記事ファイル (content/post/**) を slug と Hugo の URL パス /post/<slug>/ に変換する。
 # permalink 設定 `post = '/post/:contentbasename/'` (config/_default/permalinks.toml) に依拠する。
 #
 #   - リーフバンドル content/post/<slug>/index.md -> /post/<slug>/   (親フォルダ名)
@@ -9,7 +9,7 @@
 #   - 削除ファイル                                 -> --diff-filter=d で除外
 #
 # 入力: 環境変数 BASE_SHA, HEAD_SHA
-# 出力: 標準出力に /post/<basename>/ を1行ずつ (重複除去済み)
+# 出力: 標準出力に [{"slug": "<slug>", "url": "/post/<slug>/"}, ...] の JSON 配列 (重複除去済み)
 #
 set -euo pipefail
 
@@ -27,5 +27,6 @@ git -c core.quotepath=false diff --name-only --diff-filter=d "${BASE_SHA}...${HE
       *.md)      name="${base%.md}" ;;                  # 単一ファイル -> 拡張子除去 (単一言語サイト)
       *)         continue ;;                            # バンドル内の画像等の非 Markdown はスキップ
     esac
-    printf '/post/%s/\n' "$name"
-  done | sort -u
+    printf '%s\n' "$name"
+  done \
+| jq -Rsc 'split("\n") | map(select(length > 0)) | unique | map({slug: ., url: "/post/\(.)/"})'
