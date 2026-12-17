@@ -91,20 +91,14 @@ jobs:
           PORT: '1313'
           PUBLIC_DIR: public
           OUT_DIR: ${{ runner.temp }}/shots
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/preview/shoot.mjs
 
-      - name: Upload Desktop screenshot
+      - name: Upload preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ${{ steps.shoot.outputs.desktop }}
-          archive: false
-          if-no-files-found: error
-
-      - name: Upload Mobile screenshot
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: ${{ steps.shoot.outputs.mobile }}
-          archive: false
+          name: preview-${{ steps.shoot.outputs.slug }}
+          path: ${{ steps.shoot.outputs.dir }}
           if-no-files-found: error
 
   publish:
@@ -113,16 +107,14 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      actions: read # スクリーンショットのダウンロード
       contents: write # PR artifact への画像アップロード
       pull-requests: write # PR artifact の作成
     steps:
-      - name: Download screenshots
+      - name: Download previews
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: '*--*.png'
-          path: ${{ runner.temp }}/shots
-          merge-multiple: true
+          pattern: preview-*
+          path: ${{ runner.temp }}/previews
 
       - name: Install gh-pr-artifact
         env:
@@ -132,47 +124,20 @@ jobs:
       - name: Publish PR artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_PROMPT_DISABLED: '1'
-          REPOSITORY: ${{ github.repository }}
-          URLS_JSON: ${{ needs.prepare.outputs.urls }}
+          GH_REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SHOTS_DIR: ${{ runner.temp }}/shots
+          PREVIEWS_DIR: ${{ runner.temp }}/previews
         run: |
-          while IFS= read -r url; do
-            slug="${url%/}"
-            slug="${slug##*/}"
-            desktop="$(find "${SHOTS_DIR}" -type f -name "desktop--${slug}.png" -print -quit)"
-            mobile="$(find "${SHOTS_DIR}" -type f -name "mobile--${slug}.png" -print -quit)"
-            if [[ -z "${desktop}" || -z "${mobile}" ]]; then
-              echo "::error::${slug} のスクリーンショットが見つかりません"
-              exit 1
-            fi
-
-            # 画像は --body-file からの相対パスで参照する
-            dir="${RUNNER_TEMP}/report/${slug}"
-            mkdir -p "${dir}"
-            cp "${desktop}" "${dir}/desktop.png"
-            cp "${mobile}" "${dir}/mobile.png"
-            report="${dir}/report.md"
-            {
-              echo "# 📝 ${url}"
-              echo
-              echo "## Desktop"
-              echo
-              echo "![Desktop](./desktop.png)"
-              echo
-              echo "## Mobile"
-              echo
-              echo "![Mobile](./mobile.png)"
-              echo
-              echo "<sub>下書き・未来日付の記事も含めてビルドしています。コミット \`${HEAD_SHA:0:7}\` 時点のプレビューです。</sub>"
-            } > "${report}"
-
-            # 同じ名前で publish すると既存の artifact が新しい版で更新される
-            gh pr-artifact publish "${PR}" --repo "${REPOSITORY}" \
-              --name "preview-${slug}" \
-              --body-file "${report}" \
+          # 記事ごとのディレクトリ（preview-<slug>）に report.md と画像が入っている。
+          # 同じ名前で publish すると既存の artifact が新しい版で更新される
+          for dir in "${PREVIEWS_DIR}"/*/; do
+            attach=()
+            for png in "${dir}"*.png; do
+              attach+=(--attach "${png}")
+            done
+            gh pr-artifact publish "${PR}" \
+              --name "$(basename "${dir}")" \
+              --body-file "${dir}report.md" \
               --commit "${HEAD_SHA}" \
-              --attach "${dir}/desktop.png" \
-              --attach "${dir}/mobile.png"
-          done < <(jq -r '.[]' <<< "${URLS_JSON}")
+              "${attach[@]}"
+          done
