@@ -9,9 +9,9 @@ tags = ['Claude Code', 'Rex']
 
 [claude-code-plugins](https://github.com/rin2yh/claude-code-plugins)に、rex-shogunというClaude Codeのプラグインを置いています。[multi-agent-shogun](https://github.com/yohey-w/multi-agent-shogun)の階層構成を、tmuxの代わりにRexで動かすものです。ターミナルのRex上に、将軍・家老・軍師・足軽という役割のClaude Codeを並べて動かし、書状（ファイル）でやり取りさせます。
 
-作ったきっかけは、Rexでマルチエージェントのオーケストレーションができるという噂を聞いたことです。shogunを試すと面白そうだと思いました。また、手元に重いタスクがあり、Rexとshogunを組み合わせて試すとどうなるかを見てみたかったのです。
+作ったきっかけはRexでマルチエージェントのオーケストレーションができるという噂を聞いたことです。shogunを試すと面白そうだと思いました。また、手元に重いタスクがあり、Rexとshogunを組み合わせて試すとどうなるかを見てみたかったのです。
 
-本稿では、rex-shogunの仕組みと構成を紹介します。
+本稿ではrex-shogunの仕組みと構成を紹介します。
 
 ## 仕組みと構成
 
@@ -35,7 +35,7 @@ tags = ['Claude Code', 'Rex']
              足軽 ───┘
 ```
 
-家老は任務にBloomの分類で難易度L1〜L6を付けます。足軽には任せてよい難易度の上限があります。既定はhaikuが3、sonnetが5、opusが6です。家老は上限がその任務以上の足軽のうち、いちばん軽いモデルの空いている者を選びます。
+家老は任務にBloomの分類で難易度L1〜L6を付けます。足軽には任せてよい難易度の上限があります。既定はhaikuがL3、sonnetがL5、opusがL6です。家老は、上限がその任務の難易度以上の足軽のうち、いちばん軽いモデルの空いている者を選びます。
 
 ### Rex上の配置
 
