@@ -98,4 +98,4 @@ multi-agent-shogunとは、次の点を変えています。
 
 ## おわりに
 
-戦況ペインを一晩で直し続けた記録は、別の記事にまとめます。
+戦況ペインを一晩で直し続けた記録は、[別の記事]({{< relref "/post/rex-shogun-pane-improvements-fww3bd9vat39ap" >}})にまとめました。
