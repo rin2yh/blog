@@ -28,10 +28,13 @@ type canvas []rgb
 
 func at(h Horizontal) (x, y float64) { return h.Az * ppd, (90 - h.Alt) * ppd }
 
+// stretchAt は高度 alt での横への引き伸ばし。天頂に近いほど大きくなるため、上限を設ける。
+func stretchAt(alt float64) float64 { return 1 / math.Max(math.Cos(rad(alt)), 0.02) }
+
 // glow は天球上で丸く見える光を足す。sigma は広がり（度）。
 func (c canvas) glow(h Horizontal, col rgb, sigma float64) {
 	cx, cy := at(h)
-	stretch := 1 / math.Max(math.Cos(rad(h.Alt)), 0.02) // 天頂に近いほど横へ引き伸ばされる
+	stretch := stretchAt(h.Alt)
 	ry := sigma * ppd * 4
 	rx := math.Min(ry*stretch, width/2)
 	for y := int(cy - ry); y <= int(cy+ry); y++ {
@@ -172,7 +175,7 @@ func drawMoon(c canvas, o Observer, t time.Time) {
 	sun := o.Horizontal(Sun(t), o.SiderealTime(t)).vector()
 
 	cx, cy := at(moon)
-	stretch := 1 / math.Max(math.Cos(rad(moon.Alt)), 0.02) // glow と同じ上限
+	stretch := stretchAt(moon.Alt)
 	r := radius * ppd
 	for y := int(cy - r); y <= int(cy+r); y++ {
 		if y < 0 || y >= height/2 {

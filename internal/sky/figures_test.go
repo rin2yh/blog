@@ -39,3 +39,25 @@ func TestFiguresFollowSeasons(t *testing.T) {
 		})
 	}
 }
+
+// 真北をまたぐ星座の yaw が、-180 と 180 の両端に分かれない。
+func TestFiguresAreContinuousAcrossNorth(t *testing.T) {
+	jst := time.FixedZone("JST", 9*60*60)
+	figures, err := Figures(tokyo, time.Date(2026, 12, 28, 23, 0, 0, 0, jst))
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(figures, func(f Figure) bool { return f.Name == "こぐま座" })
+	if i < 0 {
+		t.Fatal("こぐま座が見えるはずです")
+	}
+	var yaws []float64
+	for _, line := range figures[i].Lines {
+		for _, p := range line {
+			yaws = append(yaws, p[0])
+		}
+	}
+	if width := slices.Max(yaws) - slices.Min(yaws); width > 30 {
+		t.Errorf("こぐま座の横幅 = %.2f 度: %v", width, yaws)
+	}
+}

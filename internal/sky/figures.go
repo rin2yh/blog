@@ -6,6 +6,7 @@ import (
 )
 
 // Figure は画面に線を引く星座。点は [yaw, pitch]（度）で、yaw は南を 0、西を正とする。
+// 真北をまたぐ星座でも左右を比べられるよう、yaw は最初の点から ±180 度以内の値にする（±180 を超えることがある）。
 type Figure struct {
 	Name  string         `json:"name"`
 	Lines [][][2]float64 `json:"lines"`
@@ -41,6 +42,7 @@ func Figures(o Observer, t time.Time) ([]Figure, error) {
 	for _, c := range list {
 		f := Figure{Name: c.Name}
 		total, visible := 0, 0
+		var origin float64 // 最初に見えた点の yaw
 		for _, line := range c.Lines {
 			var run [][2]float64
 			flush := func() {
@@ -57,7 +59,12 @@ func Figures(o Observer, t time.Time) ([]Figure, error) {
 					continue
 				}
 				visible++
-				run = append(run, [2]float64{round(h.Az - 180), round(h.Alt)})
+				yaw := h.Az - 180
+				if visible == 1 {
+					origin = yaw
+				}
+				yaw = origin + wrap360(yaw-origin+180) - 180
+				run = append(run, [2]float64{round(yaw), round(h.Alt)})
 			}
 			flush()
 		}
