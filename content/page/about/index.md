@@ -37,10 +37,11 @@ menu:
 - Go Connect #15「[Javaなしで安全に使えるPlantUMLビューア「pumlv」](https://slides.rin2yh.com/pumlv-go/)」 (2026.07.29)
 - TSKaigi 2026 アフターパーティー「[Rethinking neverthrow is not for me](https://www.docswell.com/s/rin2yh/Z4N4NW-rethinking-neverthrow-is-not-for-me)」 (2026)
 
-### 個人開発
+### OSS
 - [pumlv](https://github.com/rin2yh/pumlv)：Javaなしで使えるPlantUMLビューア
 - [im-alter](https://github.com/rin2yh/im-alter)：Go製のIME切り替えCLI（macOS・Windows対応）
-- [games](https://github.com/rin2yh/games)：Ebitengineで作ったゲーム
+- [assie](https://github.com/gopherconjp/assie)：Discordを見張り、やることや決めることをDMに集める常駐エージェント。GopherCon Japanの運営で使用
+- [rex-plugins](https://github.com/rin2yh/rex-plugins)：ターミナル「Rex」のプラグイン集
 
 {{< details summary="インターン" >}}
 
