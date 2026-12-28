@@ -8,6 +8,8 @@
 #   - セクション    _index.md                     -> スキップ
 #   - 削除ファイル                                 -> --diff-filter=d で除外
 #
+# 見た目に関わるファイル (themes, layouts, assets, config) が変わったときは、代表的なページも加える。
+#
 # 入力: 環境変数 BASE_SHA, HEAD_SHA
 # 出力: 標準出力に [{"slug": "<slug>", "url": "/post/<slug>/"}, ...] の JSON 配列 (重複除去済み)
 #
@@ -15,6 +17,17 @@ set -euo pipefail
 
 : "${BASE_SHA:?BASE_SHA is required}"
 : "${HEAD_SHA:?HEAD_SHA is required}"
+
+# 見た目の変更を確認するための代表的なページ
+pages='[]'
+if ! git diff --quiet "${BASE_SHA}...${HEAD_SHA}" -- themes layouts assets config; then
+  pages='[
+    {"slug": "page-home", "url": "/"},
+    {"slug": "page-article", "url": "/post/tinygo-conf-2026-report/"},
+    {"slug": "page-archives", "url": "/page/archives/"},
+    {"slug": "page-about", "url": "/page/about/"}
+  ]'
+fi
 
 # core.quotepath=false: 非ASCIIファイル名が 8 進数エスケープされて出力されるのを防ぐ
 git -c core.quotepath=false diff --name-only --diff-filter=d "${BASE_SHA}...${HEAD_SHA}" -- 'content/post/**' \
@@ -29,4 +42,4 @@ git -c core.quotepath=false diff --name-only --diff-filter=d "${BASE_SHA}...${HE
     esac
     printf '%s\n' "$name"
   done \
-| jq -Rsc 'split("\n") | map(select(length > 0)) | unique | map({slug: ., url: "/post/\(.)/"})'
+| jq -Rsc --argjson pages "$pages" '$pages + (split("\n") | map(select(length > 0)) | unique | map({slug: ., url: "/post/\(.)/"}))'

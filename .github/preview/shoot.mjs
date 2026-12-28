@@ -33,6 +33,12 @@ async function captureScreenshot(browser, target, dir, viewport) {
       throw new Error(`Failed to load ${target}: ${resp?.status()}`);
     }
 
+    // トップページの夜空は読み込みのあとに描かれるので、現れるまで待つ
+    if (await page.locator('#sky').count()) {
+      await page.waitForSelector('#sky.is-ready', { timeout: 30000 });
+      await page.waitForTimeout(1000);
+    }
+
     await page.screenshot({ path: join(dir, `${viewport.key}.png`), fullPage: true });
     console.log(`Shot: ${target} (${viewport.label})`);
   } finally {
@@ -53,7 +59,8 @@ function buildReport(viewports) {
 // main
 const { chromium } = await import('playwright');
 const server = await startServer();
-const browser = await chromium.launch();
+// GPU のない CI でも、トップページの夜空（WebGL）を描けるようにする
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 const dir = join(OUT_DIR, SLUG);
 await mkdir(dir, { recursive: true });
 const target = `http://127.0.0.1:${PORT}${URL}`;
