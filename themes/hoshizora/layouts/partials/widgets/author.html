@@ -1,0 +1,15 @@
+{{- /* 書き手のカード。画像は params.sidebar.avatar、リンクは social メニューから出す。 */ -}}
+<section class="widget author">
+  {{- with resources.Get site.Params.sidebar.avatar.src }}
+    {{- $img := .Fill "224x224 webp q85" }}
+    <img class="author__avatar" src="{{ $img.RelPermalink }}" alt="" width="112" height="112">
+  {{- end }}
+  {{- with site.GetPage "/page/about" }}
+    <a class="author__name" href="{{ .RelPermalink }}">{{ $.params.name }}</a>
+  {{- end }}
+  <nav class="author__links" aria-label="{{ .params.name }}のリンク">
+    {{- range site.Menus.social }}
+      <a href="{{ .URL }}"{{ if hasPrefix .URL "http" }} target="_blank" rel="noopener noreferrer"{{ end }} aria-label="{{ .Name }}" title="{{ .Name }}">{{ partial "helper/icon" .Params.icon }}</a>
+    {{- end }}
+  </nav>
+</section>

@@ -112,6 +112,15 @@ img { max-width: 100%; height: auto; }
 }
 .widget__title, .toc__title, .twitter-share__title { font-size: 22px; opacity: 1; }
 
+/* 書き手 */
+.author { display: flex; flex-direction: column; align-items: center; }
+.author__avatar { border-radius: 50%; }
+.author__name { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font: 24px/1.4 var(--font-heading); }
+.author__links { display: flex; }
+.author__links a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-soft); }
+.author__links a:hover { color: var(--star-warm); }
+.author__links svg { width: 22px; height: 22px; }
+
 /* 記事の一覧 */
 .post { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding: 14px 0; }
 .post__title { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.6; }

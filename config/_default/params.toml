@@ -28,6 +28,10 @@ src = "image/avatar.webp"
 ## Widgets
 # 検索は上部のメニューから開く
 [[widgets.homepage]]
+type = 'author'
+[widgets.homepage.params]
+name = 'りんりん'
+[[widgets.homepage]]
 type = 'archives'
 [[widgets.homepage]]
 type = 'categories'
