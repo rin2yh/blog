@@ -62,6 +62,13 @@ runs:
         restore-keys:
           hugo-
 
+    # トップページの流星群に使う。取得できなければ、その欄を出さずにビルドを続ける
+    - name: Fetch GitHub contributions
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: go run ./cmd/contributions || echo '::warning::GitHub のコントリビューションを取得できませんでした'
+
     - name: Build the site
       shell: bash
       env:

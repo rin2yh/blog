@@ -60,6 +60,10 @@ npm run lint:fix -- "${files[@]}"
 description = 'トップページの夜空を描き直す（日時を変えるときは go run ./cmd/sky -at 2027-04-01T21:00）'
 run = 'go run ./cmd/sky'
 
+[tasks.contributions]
+description = 'トップページの流星群に使うGitHubのコントリビューションを取得する（手元確認用。CIはビルドのたびに取得する）'
+run = 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token)}" go run ./cmd/contributions'
+
 [tasks."sky:viewer"]
 description = '夜空を回すビューア（Photo Sphere Viewer）を最新版に更新する'
 run = '''

@@ -6,3 +6,12 @@ other = "過去の記事を見る"
 
 [noPosts]
 other = "記事はまだありません。"
+
+[contributions]
+other = "コードのあしあと"
+
+[contributionsTotal]
+other = "での活動は、この 1 年で {{ .Total }} 件"
+
+[contributionsLabel]
+other = "日ごとの活動の多さを星の明るさで表した図"

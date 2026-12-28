@@ -23,6 +23,9 @@ public/
 resources/
 .hugo_cache/
 
+# cmd/contributions がビルドのたびに作る
+/data/contributions.json
+
 # Local archive of pre-rename theme files
 .archive/
 

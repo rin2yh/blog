@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 15 * * *' # 毎日 00:17 JST。トップページの流星群に前日までの活動を反映する
   workflow_dispatch:
 
 permissions: {}

@@ -39,6 +39,14 @@ async function captureScreenshot(browser, target, dir, viewport) {
       await page.waitForTimeout(1000);
     }
 
+    // 流星群は画面に入ってから降り始めるので、すべての星が灯るまで待つ
+    const contributions = page.locator('#contributions');
+    if (await contributions.count()) {
+      await contributions.scrollIntoViewIfNeeded();
+      await page.waitForSelector('#contributions.is-done', { timeout: 60000 });
+      await page.evaluate(() => scrollTo(0, 0));
+    }
+
     await page.screenshot({ path: join(dir, `${viewport.key}.png`), fullPage: true });
     console.log(`Shot: ${target} (${viewport.label})`);
   } finally {
