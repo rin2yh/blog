@@ -73,19 +73,6 @@ img { max-width: 100%; height: auto; }
 .sky__title p { margin: 8px 0 0; font-size: clamp(16px, 1.4vw, 18px); font-weight: 500; }
 .sky__viewer { position: absolute; inset: 0; touch-action: pan-y; opacity: 0; transition: opacity 0.8s; }
 .sky__viewer.is-ready { opacity: 1; }
-/* 動かし方のヒント。右下に小さく置き、押すと開く */
-.sky__help { position: absolute; z-index: 1; right: calc(var(--gutter) - 10px); bottom: 20px; font-size: 14px; }
-.sky__help summary { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-soft); list-style: none; cursor: pointer; }
-.sky__help summary::-webkit-details-marker { display: none; }
-.sky__help summary::before { content: ""; grid-area: 1 / 1; width: 24px; height: 24px; border: 1px solid; border-radius: 50%; opacity: 0.6; }
-.sky__help summary span { grid-area: 1 / 1; line-height: 1; }
-.sky__help summary:hover, .sky__help[open] summary { color: var(--star-warm); }
-.sky__help p { position: absolute; right: 10px; bottom: 48px; width: max-content; max-width: 260px; margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--night-raised); line-height: 1.7; }
-.sky__help-mouse { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .sky__help-touch { display: none; }
-  .sky__help-mouse { display: block; }
-}
 /* 文字の後ろの星を沈ませて読みやすくする */
 .sky__nav::before, .sky__title::before {
   content: "";

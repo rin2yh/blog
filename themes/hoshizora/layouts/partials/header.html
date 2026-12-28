@@ -14,11 +14,6 @@
       <h1>{{ .Site.Title }}</h1>
       <p>{{ .Site.Params.description }}</p>
     </div>
-    <details class="sky__help">
-      <summary aria-label="夜空の動かし方"><span>?</span></summary>
-      <p class="sky__help-touch">横になぞると空が回ります。<br>二本指なら上下にも動きます。</p>
-      <p class="sky__help-mouse">つかむと空が上下左右に動きます。</p>
-    </details>
   {{- else }}
     <a class="sky__home" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
   {{- end }}
