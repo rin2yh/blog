@@ -1,13 +1,17 @@
 {{- /*
   記事の OGP 画像。params.ogp.skyFrom 以降の記事は夜空、それより前は元の背景に
-  タイトルを描く。共有済みの記事の画像と URL を変えないため、背景の選び方のほかは
+  タイトルを描く。共有済みの記事の画像と URL を変えないため、背景とサイト名の色のほかは
   stack-liquid-glass の同名ファイルと揃えておく。
 */ -}}
 {{- $url := "" -}}
 {{- if and .IsPage .Title -}}
   {{- $base := resources.Get "sky/ogp.jpg" -}}
+  {{- $brandColor := "#aab6d3" -}}
   {{- with .Site.Params.ogp.skyFrom -}}
-    {{- if $.Date.Before (time.AsTime .) }}{{ $base = resources.Get "ogp/base.png" }}{{ end -}}
+    {{- if $.Date.Before (time.AsTime .) -}}
+      {{- $base = resources.Get "ogp/base.png" -}}
+      {{- $brandColor = "#ffffff" -}}
+    {{- end -}}
   {{- end -}}
   {{- $font := resources.Get "ogp/NotoSansJP-Bold.ttf" -}}
   {{- if and $base $font -}}
@@ -53,7 +57,7 @@
     {{- end -}}
     {{- with $siteName -}}
       {{- $brandOpts := dict
-        "color" "#ffffff"
+        "color" $brandColor
         "size" 30
         "x" 120
         "y" 452
