@@ -12,7 +12,10 @@ const degrees = ([yaw, pitch]) => ({ yaw: `${yaw}deg`, pitch: `${pitch}deg` });
 // 星座ひとつにつき、見える線、触れる範囲を広げる透明な太い線、名前を置く
 const markers = figures.flatMap(({ name, lines }, figure) => {
   const data = { figure };
-  const right = lines.flat().reduce((a, b) => (b[0] > a[0] ? b : a));
+  // 真北（±180 度）をまたぐ星座でも右端を選べるよう、最初の点からの差で比べる
+  const [[[origin]]] = lines;
+  const offset = ([yaw]) => ((yaw - origin + 540) % 360) - 180;
+  const right = lines.flat().reduce((a, b) => (offset(b) > offset(a) ? b : a));
   return [
     ...lines.flatMap((line, i) => {
       const points = line.map(([yaw, pitch]) => [`${yaw}deg`, `${pitch}deg`]);

@@ -172,7 +172,7 @@ func drawMoon(c canvas, o Observer, t time.Time) {
 	sun := o.Horizontal(Sun(t), o.SiderealTime(t)).vector()
 
 	cx, cy := at(moon)
-	stretch := 1 / math.Cos(rad(moon.Alt))
+	stretch := 1 / math.Max(math.Cos(rad(moon.Alt)), 0.02) // glow と同じ上限
 	r := radius * ppd
 	for y := int(cy - r); y <= int(cy+r); y++ {
 		if y < 0 || y >= height/2 {
