@@ -1,0 +1,72 @@
+{{- /*
+  記事の OGP 画像。params.ogp.skyFrom 以降の記事は夜空、それより前は元の背景に
+  タイトルを描く。共有済みの記事の画像と URL を変えないため、背景とサイト名の色のほかは
+  stack-liquid-glass の同名ファイルと揃えておく。
+*/ -}}
+{{- $url := "" -}}
+{{- if and .IsPage .Title -}}
+  {{- $base := resources.Get "sky/ogp.jpg" -}}
+  {{- $brandColor := "#aab6d3" -}}
+  {{- with .Site.Params.ogp.skyFrom -}}
+    {{- if $.Date.Before (time.AsTime .) -}}
+      {{- $base = resources.Get "ogp/base.png" -}}
+      {{- $brandColor = "#ffffff" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $font := resources.Get "ogp/NotoSansJP-Bold.ttf" -}}
+  {{- if and $base $font -}}
+    {{- $maxUnits := 28 -}}
+    {{- $maxLines := 3 -}}
+    {{- $lines := slice -}}
+    {{- $line := "" -}}
+    {{- $w := 0 -}}
+    {{- range $tok := (findRE `[A-Za-z0-9]+|.` .Title) -}}
+      {{- $ascii := eq (len $tok) (len (split $tok "")) -}}
+      {{- $tw := cond $ascii (len $tok) 2 -}}
+      {{- $isSpace := in (slice " " "　") $tok -}}
+      {{- if and (gt (add $w $tw) $maxUnits) (gt (len $line) 0) -}}
+        {{- $lines = $lines | append (trim $line " 　") -}}
+        {{- $line = "" -}}
+        {{- $w = 0 -}}
+      {{- end -}}
+      {{- if not (and $isSpace (eq (len $line) 0)) -}}
+        {{- $line = printf "%s%s" $line $tok -}}
+        {{- $w = add $w $tw -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with (trim $line " 　") }}{{ $lines = $lines | append . }}{{- end -}}
+    {{- $text := delimit (first $maxLines $lines) "\n" -}}
+    {{- if gt (len $lines) $maxLines }}{{ $text = printf "%s…" $text }}{{ end -}}
+    {{- $opts := dict
+      "color" "#ffffff"
+      "size" 60
+      "x" 120
+      "y" 150
+      "linespacing" 14
+      "font" $font
+    -}}
+    {{- $filters := slice (images.Text $text $opts) -}}
+    {{- $siteName := .Site.Title -}}
+    {{- with .Site.Params.ogp -}}
+      {{- with .siteName -}}
+        {{- $siteName = cond (eq . true) $.Site.Title . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if and (isset .Params "ogpsitename") (eq (index .Params "ogpsitename") false) -}}
+      {{- $siteName = "" -}}
+    {{- end -}}
+    {{- with $siteName -}}
+      {{- $brandOpts := dict
+        "color" $brandColor
+        "size" 30
+        "x" 120
+        "y" 452
+        "font" $font
+      -}}
+      {{- $filters = $filters | append (images.Text . $brandOpts) -}}
+    {{- end -}}
+    {{- $img := $base.Filter $filters -}}
+    {{- $url = $img.Permalink -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

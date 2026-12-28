@@ -1,0 +1,4 @@
+name = "Hoshizora"
+license = "MIT"
+description = "星空のテーマ。見た目だけを持ち、検索・OGP・リンクカードなどは stack-liquid-glass を引き継ぐ。"
+min_version = "0.146.0"

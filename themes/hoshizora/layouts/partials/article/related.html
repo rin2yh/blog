@@ -1,0 +1,6 @@
+{{- with first 5 (.Site.RegularPages.Related .) }}
+  <section class="related">
+    <h2 class="section-title">{{ T "relatedPosts" }}</h2>
+    {{- range . }}{{ partialCached "article-item.html" . .RelPermalink }}{{ end }}
+  </section>
+{{- end -}}

@@ -1,0 +1,14 @@
+{{ define "main" }}
+  {{- if eq .Kind "term" -}}
+    {{- $title := .LinkTitle -}}
+    {{- if eq .Data.Plural "tags" }}{{ $title = printf "#%s" (partial "helper/tag-name.html" .LinkTitle) }}{{ end -}}
+    {{ partial "post-list.html" (dict "paginator" (.Paginate .RegularPages) "title" $title) }}
+  {{- else -}}
+    <h1 class="page-title">{{ T .Data.Plural | default .LinkTitle }}</h1>
+    <ul class="terms">
+      {{- range .Data.Terms.Alphabetical }}
+        <li><a href="{{ .Page.RelPermalink }}">{{ partial "helper/tag-name.html" .Page.LinkTitle }}<span class="count">{{ .Count }}</span></a></li>
+      {{- end }}
+    </ul>
+  {{- end -}}
+{{ end }}

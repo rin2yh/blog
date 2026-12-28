@@ -1,7 +1,8 @@
 baseURL = 'https://rin2yh.com/'
 locale = 'ja'
 title = 'りんりんのメモ帳'
-theme = 'stack-liquid-glass'
+# 見た目は hoshizora、検索や OGP などの部品は stack-liquid-glass を引き継ぐ
+theme = ['hoshizora', 'stack-liquid-glass']
 
 # Set hasCJKLanguage to true if DefaultContentLanguage is in [zh-cn ja ko]
 # This will make .Summary and .WordCount behave correctly for CJK languages.

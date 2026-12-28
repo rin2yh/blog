@@ -4,6 +4,10 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'content/post/**'
+      - 'themes/**'
+      - 'layouts/**'
+      - 'assets/**'
+      - 'config/**'
 
 permissions: {}
 

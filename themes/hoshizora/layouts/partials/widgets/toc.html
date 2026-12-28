@@ -1,0 +1,9 @@
+{{- /* 見出しのある記事だけに目次を出す。 */ -}}
+{{- with .page }}
+  {{- if .Fragments.Headings }}
+    <nav class="toc widget">
+      <h2 class="toc__title">{{ T "tableOfContents" }}</h2>
+      <div class="toc__inner">{{ .TableOfContents }}</div>
+    </nav>
+  {{- end }}
+{{- end -}}

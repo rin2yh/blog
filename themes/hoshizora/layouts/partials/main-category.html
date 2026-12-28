@@ -1,0 +1,6 @@
+{{- /* 星の色を決めるカテゴリ名を返す。external は輪で表すので、ほかのカテゴリを優先する。 */ -}}
+{{- $name := "tech" -}}
+{{- range .GetTerms "categories" -}}
+  {{- if ne (lower .LinkTitle) "external" }}{{ $name = lower .LinkTitle }}{{ end -}}
+{{- end -}}
+{{- return $name -}}

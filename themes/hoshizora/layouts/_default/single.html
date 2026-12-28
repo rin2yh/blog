@@ -1,0 +1,8 @@
+{{ define "main" }}
+  <article>
+    {{ partial "article/header.html" . }}
+    <div class="article-content">{{ .Content }}</div>
+    {{ partial "article/footer.html" . }}
+  </article>
+  {{ partial "article/related.html" . }}
+{{ end }}

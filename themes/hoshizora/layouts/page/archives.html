@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <h1 class="page-title">{{ .Title }}</h1>
+  {{- $pages := where site.RegularPages "Section" "in" site.Params.mainSections -}}
+  {{- range $pages.GroupByDate "2006" }}
+    <section id="year-{{ .Key }}" class="year">
+      <h2>{{ .Key }}<span class="count">{{ T "postCount" (dict "Count" (len .Pages)) }}</span></h2>
+      {{- range .Pages }}{{ partialCached "article-item.html" . .RelPermalink }}{{ end }}
+    </section>
+  {{- end }}
+{{ end }}
+
+{{ define "aside" }}
+  <aside class="page__aside">
+    {{- range site.Params.widgets.homepage -}}
+      {{- partial (printf "widgets/%s.html" .type) (dict "page" $ "params" (.params | default dict)) -}}
+    {{- end -}}
+  </aside>
+{{ end }}
