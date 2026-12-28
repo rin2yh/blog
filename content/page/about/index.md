@@ -31,16 +31,12 @@ menu:
 - ReactTokyo Fes 2026 当日スタッフ (2026.02)
 
 ### 登壇
-- tamachi.go #2「[tinygo.vimとgopls-lazyが噛み合わなかった話](https://slides.rin2yh.com/tinygo-gopls-lazy/)」 (2026.10.20)
 - TinyGo Conf 2026「[TinyGoから理解するHID](https://slides.rin2yh.com/understanding-hid-through-tinygo/)」 (2026.10.10)
     - 初めてCfPに採択されたセッション（[参加レポート](/post/tinygo-conf-2026-report/)）
 - Go Night Talks 2026「[GopherCon Japanに至るまで](https://www.docswell.com/s/rin2yh/KJW1RE-gopherconjp-background)」 (2026.09.18)
 - Go Connect #15「[Javaなしで安全に使えるPlantUMLビューア「pumlv」](https://slides.rin2yh.com/pumlv-go/)」 (2026.07.29)
-- Asakusa.go #8「[なぜGoのカバレッジはstmtとfnなのか](https://www.docswell.com/s/rin2yh/K277VM-why-does-Go-use-statements-and-functions-for-coverage)」 (2026.07.03)
-- TSKaigi 2026 アフターパーティー「[neverthrow is not for meを再考する](https://www.docswell.com/s/rin2yh/Z4N4NW-rethinking-neverthrow-is-not-for-me)」 (2026.06.04)
-- Ebitengine ぷちConf #4「[一体いつから－ Gopher君が走らないと錯覚していた？](https://www.docswell.com/s/rin2yh/5N714Q-gopher-run)」 (2026.04.17)
-- Go Connect #11「[Recurrent Effective Go 〜改めての学び〜](https://speakerdeck.com/rin2yh/recurrent-effective-go-gai-metenoxue-bi)」 (2026.03.18)
-- 若手エンジニアふんわりLT Night「[個人開発でこそ依存性逆転の原則を使っていこう！](https://speakerdeck.com/rin2yh/ge-ren-kai-fa-dekosoyi-cun-xing-ni-zhuan-noyuan-ze-woshi-tuteikou)」 (2024.12.06)
+
+ほかの登壇は[スライド一覧](/tags/slide/)にまとめています。
 
 ### OSS
 - [pumlv](https://github.com/rin2yh/pumlv)：Javaなしで使えるPlantUMLビューア
