@@ -58,14 +58,19 @@ plugin.addEventListener('select-marker', ({ marker }) => {
   timer = setTimeout(light, 2600, null); // タップには「離れる」がないので、しばらくして消す
 });
 
-// ビューアは指の動きをすべて受け取るため、縦の動きはページのスクロールへ返す
-let start, vertical;
+// ビューアは指の動きをすべて受け取るため、縦の動きはページのスクロールへ返す。
+// ページの一番上で下へなぞったときは、返してもページが動かないので空を見上げる。
+let start, owner;
 container.addEventListener('touchstart', ({ touches: [t] }) => {
   start = t;
-  vertical = undefined;
+  owner = undefined;
 }, { passive: true });
 container.addEventListener('touchmove', (event) => {
   const [t] = event.touches;
-  vertical ??= Math.abs(t.clientY - start.clientY) > Math.abs(t.clientX - start.clientX);
-  if (vertical) event.stopPropagation();
+  const x = Math.abs(t.clientX - start.clientX);
+  const y = t.clientY - start.clientY;
+  if (!owner && Math.max(x, Math.abs(y)) >= 4) { // 触れた直後のわずかな揺れでは決めない
+    owner = Math.abs(y) < x || (y > 0 && scrollY <= 0) ? 'sky' : 'page';
+  }
+  if (owner !== 'sky') event.stopPropagation();
 }, { passive: true });
