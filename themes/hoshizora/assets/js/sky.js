@@ -59,11 +59,12 @@ plugin.addEventListener('select-marker', ({ marker }) => {
 });
 
 // ビューアは指の動きをすべて受け取るため、縦の動きはページのスクロールへ返す。
-// ページの一番上で下へなぞったときは、返してもページが動かないので空を見上げる。
+// 二本指なら上下にも動かせる。ページの一番上で下へなぞったときは、返しても
+// ページが動かないので一本指でも空を見上げる。
 let start, owner;
-container.addEventListener('touchstart', ({ touches: [t] }) => {
-  start = t;
-  owner = undefined;
+container.addEventListener('touchstart', ({ touches }) => {
+  start = touches[0];
+  owner = touches.length > 1 ? 'sky' : undefined;
 }, { passive: true });
 container.addEventListener('touchmove', (event) => {
   const [t] = event.touches;
