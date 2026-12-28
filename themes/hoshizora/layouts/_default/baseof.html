@@ -11,7 +11,9 @@
         {{- block "main" . }}{{ end -}}
       </main>
       {{- block "aside" . }}
-        <aside class="page__aside">{{ partial "sidebar.html" . }}</aside>
+        {{- if ne .Layout "search" }}
+          <aside class="page__aside">{{ partial "sidebar.html" . }}</aside>
+        {{- end }}
       {{- end }}
     </div>
     {{ partial "footer.html" . }}
