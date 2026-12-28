@@ -1,0 +1,23 @@
+{{- $link := partial "helper/external-link.html" . -}}
+<header class="article-header">
+  {{- $image := partialCached "helper/image" (dict "Context" . "Type" "article") .RelPermalink "article" .Lastmod.Unix -}}
+  {{- if $image.exists -}}
+    {{- $src := $image.permalink -}}
+    {{- with $image.resource }}{{ $src = (partial "helper/image-thumb" (dict "Resource" . "Action" "Resize" "Spec" "1200x q85")).src }}{{ end -}}
+    <img class="article-header__cover" src="{{ $src }}" alt="" decoding="async">
+  {{- end }}
+  <h1 class="page-title">
+    {{- if $link.isExternal -}}
+      <a href="{{ $link.url }}" target="{{ $link.target }}" rel="{{ $link.rel }}">{{ .Title }}</a>
+    {{- else -}}
+      {{ .Title }}
+    {{- end -}}
+  </h1>
+  {{- with .Description }}<p class="article-header__desc">{{ . }}</p>{{ end }}
+  <p class="post__meta">
+    {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format site.Params.dateFormat.published }}</time>{{ end }}
+    {{- range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+    {{- if and (not $link.isExternal) (ne .Params.readingTime false) }}<span>{{ T "readingTimeLabel" }}{{ T "readingTime" (dict "Count" .ReadingTime) }}</span>{{ end }}
+    {{- range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ partial "helper/tag-name.html" .LinkTitle }}</a>{{ end -}}
+  </p>
+</header>

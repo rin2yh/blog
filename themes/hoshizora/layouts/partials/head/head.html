@@ -1,0 +1,56 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050917">
+<title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
+{{- with or .Description .Summary .Site.Params.description }}
+<meta name="description" content="{{ . | plainify | chomp | htmlUnescape | truncate 200 }}">
+{{- end }}
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
+<link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
+<link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}">
+{{ partial "head/opengraph.html" . }}
+
+{{- /* CSS。partials/ は stack-liquid-glass から引き継ぐ部品で、色は hoshizora.css で上書きする。 */ -}}
+{{- $css := slice
+  "css/partials/_tokens.css"
+  "css/partials/_syntax.css"
+  "css/partials/_components-ogp.css"
+  "css/partials/_components-toc.css"
+  "css/partials/_components-mobile-actions.css"
+  "css/partials/_components-progress.css"
+  "css/partials/_mermaid.css"
+  "css/partials/_utils.css"
+-}}
+{{- if .IsHome }}{{ $css = $css | append "css/photo-sphere-viewer.css" }}{{ end -}}
+{{- $css = $css | append "css/hoshizora.css" -}}
+{{- $parts := slice -}}
+{{- range $css }}{{ $parts = $parts | append (resources.Get .) }}{{ end -}}
+{{- $name := cond .IsHome "css/home.css" "css/page.css" -}}
+{{- with $parts | resources.Concat $name | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- $font := resources.Get "fonts/zen-kurenaido-subset.woff2" | fingerprint }}
+<link rel="preload" href="{{ $font.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Zen Kurenaido';font-display:swap;src:url('{{ $font.RelPermalink }}') format('woff2')}</style>
+
+{{- /* JS。hoshizora 自身のものは、トップの空を回す sky.js だけ。 */ -}}
+{{- $js := slice "js/liquid-glass.js" "js/toc.js" "js/mobile-actions.js" "js/copy-code.js" "js/progress.js" -}}
+{{- $parts = slice -}}
+{{- range $js }}{{ $parts = $parts | append (resources.Get .) }}{{ end -}}
+{{- with $parts | resources.Concat "js/page.js" | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+{{- if .IsHome -}}
+  {{- $params := dict
+    "panorama" ((resources.Get "sky/panorama.jpg").Process "webp q84").RelPermalink
+    "figures" (resources.Get "sky/constellations.json" | transform.Unmarshal) -}}
+  {{- with resources.Get "js/sky.js" | js.Build (dict "format" "esm" "minify" true "params" $params) | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end -}}
+{{- end }}
+
+{{- if hugo.IsProduction }}{{ partial "google-analytics.html" . }}{{ end -}}
+{{- if templates.Exists "partials/head/custom.html" }}{{ partial "head/custom.html" . }}{{ end -}}

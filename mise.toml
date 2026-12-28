@@ -55,3 +55,29 @@ run = '''
 eval "files=(${usage_files?})"
 npm run lint:fix -- "${files[@]}"
 '''
+
+[tasks.sky]
+description = 'トップページの夜空を描き直す（日時を変えるときは go run ./cmd/sky -at 2027-04-01T21:00）'
+run = 'go run ./cmd/sky'
+
+[tasks."sky:viewer"]
+description = '夜空を回すビューア（Photo Sphere Viewer）を最新版に更新する'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+theme="$PWD/themes/hoshizora/assets"
+work="$(mktemp -d)"
+cd "$work"
+npm init -y >/dev/null
+npm install --no-audit --no-fund @photo-sphere-viewer/core @photo-sphere-viewer/markers-plugin esbuild@0.28.2
+cat > viewer.js <<'JS'
+export { Viewer } from '@photo-sphere-viewer/core';
+export { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+JS
+cat > viewer.css <<'CSS'
+@import '@photo-sphere-viewer/core/index.css';
+@import '@photo-sphere-viewer/markers-plugin/index.css';
+CSS
+npx esbuild viewer.js --bundle --minify --format=esm --outfile="$theme/js/vendor/photo-sphere-viewer.js"
+npx esbuild viewer.css --bundle --minify --outfile="$theme/css/photo-sphere-viewer.css"
+'''

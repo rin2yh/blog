@@ -1,0 +1,16 @@
+{{- /* 年ごとの記事数を、星の数で見せる。 */ -}}
+{{- $pages := where site.RegularPages "Section" "in" site.Params.mainSections -}}
+{{- $archives := (site.GetPage "/page/archives").RelPermalink -}}
+<section class="widget">
+  <h2 class="widget__title">{{ T "archives" }}</h2>
+  {{- range $pages.GroupByDate "2006" }}
+    {{- $count := len .Pages -}}
+    {{- $step := math.Min 7.4 (div 272.0 $count) }}
+    <a class="year-link" href="{{ $archives }}#year-{{ .Key }}">
+      <span>{{ .Key }}</span><span class="count">{{ T "postCount" (dict "Count" $count) }}</span>
+      <svg viewBox="0 0 280 22" aria-hidden="true">
+        {{- range $i := seq 0 (sub $count 1) }}<circle cx="{{ add 4 (mul $i $step) }}" cy="{{ add 5 (mod (add (mul $i $i 5) (mul $i 3) $count) 13) }}" r="1.7"/>{{ end -}}
+      </svg>
+    </a>
+  {{- end }}
+</section>

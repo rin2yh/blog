@@ -1,0 +1,9 @@
+{{ define "main" }}
+  <article>
+    <header class="article-header">
+      <h1 class="page-title">{{ .Title }}</h1>
+      {{- with .Description }}<p class="article-header__desc">{{ . }}</p>{{ end }}
+    </header>
+    <div class="article-content">{{ .Content }}</div>
+  </article>
+{{ end }}

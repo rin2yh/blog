@@ -1,0 +1,8 @@
+<footer class="footer">
+  <nav aria-label="SNS">
+    {{- range .Site.Menus.social }}
+      <a href="{{ .URL }}"{{ if hasPrefix .URL "http" }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Name }}</a>
+    {{- end }}
+  </nav>
+  <p>© {{ .Site.Params.footer.since }}{{ if ne .Site.Params.footer.since now.Year }}–{{ now.Year }}{{ end }} {{ .Site.Title }}</p>
+</footer>

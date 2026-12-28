@@ -1,0 +1,8 @@
+<section class="widget">
+  <h2 class="widget__title">{{ T "tags" }}</h2>
+  <p class="tags">
+    {{- range first (.params.limit | default 10) site.Taxonomies.tags.ByCount }}
+      <a href="{{ .Page.RelPermalink }}">#{{ partial "helper/tag-name.html" .Page.LinkTitle }}</a>
+    {{- end }}
+  </p>
+</section>

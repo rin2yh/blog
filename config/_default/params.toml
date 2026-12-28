@@ -26,8 +26,7 @@ local = true
 src = "image/avatar.webp"
 
 ## Widgets
-[[widgets.homepage]]
-type = "search"
+# 検索は上部のメニューから開く
 [[widgets.homepage]]
 type = 'archives'
 [[widgets.homepage]]

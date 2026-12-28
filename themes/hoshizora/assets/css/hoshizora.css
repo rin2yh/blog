@@ -1,0 +1,211 @@
+/* 星空のテーマ。色と文字はここの変数で決める。 */
+:root {
+  --night: #050917;
+  --night-raised: #0f1a36;
+  --ink: #e8edf7;
+  --ink-soft: #a9b8db;
+  --star-blue: #9cc4ff;
+  --star-warm: #f2b67c;
+  --line: #2a3a63;
+  --gutter: max(clamp(20px, 5vw, 64px), calc((100vw - 1152px) / 2)); /* 左右の余白 */
+  --font-heading: "Zen Kurenaido", var(--font-body);
+
+  /* stack-liquid-glass から引き継ぐ部品の色 */
+  --glass-white: var(--night-raised);
+  --glass-white-md: #17264a;
+  --glass-border: #3a4e80;
+  --glass-border-subtle: var(--line);
+  --glass-border-bright: #4c639b;
+  --glass-opaque: var(--night-raised);
+  --blur-sm: none;
+  --blur-md: none;
+  --accent-aqua: var(--star-warm);
+  --accent-aqua-rgb: 242 182 124;
+  --accent-violet: var(--star-warm);
+  --color-code-bg: #0b1329;
+  --color-text: var(--ink);
+  --color-text-muted: #c3cfe8;
+  --color-text-subtle: var(--ink-soft);
+  --font-display: var(--font-heading);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font: 16px/1.8 var(--font-body);
+  overflow-wrap: anywhere;
+}
+a { color: var(--ink); text-decoration: none; }
+a:hover, [aria-current="page"] { color: var(--star-warm); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--star-warm);
+  outline-offset: 4px;
+}
+img { max-width: 100%; height: auto; }
+.count { color: var(--ink-soft); font-size: 14px; }
+
+/* 夜空 */
+.sky {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  padding: 16px var(--gutter);
+  background: var(--night) var(--sky) 50% 62% / cover;
+}
+.sky::after { /* 下の本文へ溶け込ませる */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 80px;
+  background: linear-gradient(transparent, var(--night));
+  pointer-events: none;
+}
+.sky--home { height: clamp(560px, 46vw, 720px); }
+.sky__nav, .sky__title, .sky__home { position: relative; z-index: 1; text-shadow: 0 1px 8px #0a1430, 0 0 20px #0a1430; }
+.sky__nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.6vw, 32px); width: fit-content; font-size: 15px; font-weight: 500; }
+.sky__nav a, .sky__home { display: inline-flex; align-items: center; min-height: 44px; }
+.sky__home { font: 30px/1.4 var(--font-heading); margin-top: 20px; }
+.sky__title { position: absolute; left: var(--gutter); top: calc(33% + max(0px, (760px - 100vw) * 0.3)); pointer-events: none; }
+.sky__title h1 { margin: 0; font: 400 clamp(40px, 4.8vw, 62px)/1.3 var(--font-heading); -webkit-text-stroke: 0.7px currentColor; }
+.sky__title p { margin: 8px 0 0; font-size: clamp(16px, 1.4vw, 18px); font-weight: 500; }
+.sky__viewer { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s; }
+.sky__viewer.is-ready { opacity: 1; }
+/* 文字の後ろの星を沈ませて読みやすくする */
+.sky__nav::before, .sky__title::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -60px -170px;
+  background: radial-gradient(closest-side, #0e1936e0 45%, #0e193699 70%, transparent);
+  pointer-events: none;
+}
+.sky:not(.sky--home) .sky__nav::before { display: none; }
+
+/* 星座 */
+.psv-loader-container { display: none; }
+.psv-container, .psv-canvas-container { background: none; cursor: default; }
+.psv-container:active, .psv-container:active * { cursor: grabbing; }
+/* ビューアが style 属性で opacity を指定するため !important で上書きする */
+.figure { opacity: 0 !important; transition: opacity 0.45s; pointer-events: none; }
+.figure.is-lit { opacity: 1 !important; }
+.figure--line { stroke: #dce6ff; stroke-width: 1.2px; }
+.figure--touch { stroke: transparent; stroke-width: 80px; stroke-linecap: round; stroke-linejoin: round; cursor: default; }
+.figure--name { padding-left: 16px; color: var(--ink); font-size: 15px; white-space: nowrap; text-shadow: 0 1px 6px #0a1430; }
+
+/* 配置 */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 56px 80px;
+  padding: 32px var(--gutter) 72px;
+}
+.page__aside { display: flex; flex-direction: column; gap: 40px; }
+@media (max-width: 1024px) { .page { grid-template-columns: minmax(0, 1fr); } }
+
+.page-title { margin: 0 0 16px; font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.5; }
+.section-title, .widget__title, .toc__title, .twitter-share__title {
+  margin: 0 0 12px;
+  font: 400 28px/1.4 var(--font-heading);
+}
+.widget__title, .toc__title, .twitter-share__title { font-size: 22px; opacity: 1; }
+
+/* 記事の一覧 */
+.post { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding: 14px 0; }
+.post__title { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.6; }
+.post__title a { display: block; padding: 6px 0; }
+.post__meta { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; color: var(--ink-soft); font-size: 14px; }
+.post__meta a { color: inherit; padding: 4px 0; margin: -4px 0; }
+.post__meta a:hover { color: var(--star-warm); }
+.star { width: 40px; height: 40px; fill: var(--star, var(--ink)); stroke: var(--star, var(--ink)); stroke-width: 1.6; }
+.star--ring { fill: none; }
+.star--tech, .star--external { --star: var(--star-blue); }
+.star--idea { --star: var(--star-warm); }
+.pagination { display: flex; flex-wrap: wrap; gap: 4px; margin: 24px 0 0 48px; }
+.pagination a { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.pagination [aria-current] { border-bottom: 2px solid; }
+.year { scroll-margin-top: 24px; margin-bottom: 40px; }
+.year h2 { display: flex; align-items: baseline; gap: 16px; margin: 0; font: 400 28px/1.6 var(--font-heading); }
+.terms { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
+.terms a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.more { color: var(--star-warm); text-decoration: underline; text-underline-offset: 6px; }
+
+/* サイドバー */
+.year-link { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; font-size: 15px; }
+.year-link svg { grid-column: 1 / -1; width: 100%; fill: #c9ddff; }
+.category-link { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; }
+.category-link .star { width: 26px; height: 26px; }
+.tags { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; font-size: 15px; }
+.tags a { display: inline-flex; align-items: center; min-height: 44px; }
+.page__aside:has(.toc) { position: sticky; top: 24px; align-self: start; }
+.toc { padding: 0; }
+.toc__inner { font-size: 14px; }
+.toc__title svg, .twitter-share__title svg { display: none; }
+.twitter-share__actions { display: flex; gap: 12px; }
+.twitter-share__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.twitter-share__btn svg { width: 18px; height: 18px; }
+.mobile-toc__sheet { background: var(--night-raised); }
+
+/* 記事 */
+.article-header { margin-bottom: 40px; }
+.article-header__cover { display: block; width: 100%; margin-bottom: 24px; border-radius: 8px; }
+.article-header__desc { margin: 0 0 12px; color: #c3cfe8; }
+.article-content { line-height: 1.95; }
+.article-content > :first-child { margin-top: 0; }
+.article-content :is(h2, h3, h4) { margin: 2.4em 0 0.8em; font-weight: 600; line-height: 1.5; scroll-margin-top: 24px; }
+.article-content h2 { font-size: 25px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.article-content h3 { font-size: 20px; }
+.article-content h4 { font-size: 17px; }
+.article-content :is(p, ul, ol, figure, table, details) { margin: 0 0 1.4em; }
+.article-content :is(ul, ol) { padding-left: 1.5em; }
+.article-content li > :is(ul, ol) { margin-bottom: 0; }
+.article-content a:not(.ogp-card) { color: var(--star-blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.article-content a:not(.ogp-card):hover { color: var(--star-warm); }
+.article-content img { border-radius: 6px; }
+.article-content blockquote { margin: 0 0 1.4em; padding: 4px 20px; border: 1px solid var(--line); border-radius: 8px; color: #c3cfe8; }
+.article-content blockquote > :last-child { margin-bottom: 0; }
+.article-content table { display: block; overflow-x: auto; border-collapse: collapse; }
+.article-content :is(th, td) { padding: 8px 14px; border: 1px solid var(--line); text-align: left; }
+.article-content hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+.article-content summary { cursor: pointer; }
+.article-content :is(iframe, video) { max-width: 100%; }
+.article-footer { margin-top: 48px; color: var(--ink-soft); font-size: 14px; }
+.article-footer svg { width: 14px; height: 14px; vertical-align: -2px; }
+.related { margin-top: 64px; }
+.code-block { margin-bottom: 1.4em; }
+.code-block pre { margin: 0; }
+.qr-card { width: fit-content; }
+
+/* 検索 */
+.search-page__form { display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 1px solid var(--glass-border); border-radius: 8px; }
+.search-page__icon { width: 20px; height: 20px; }
+.search-page__input { flex: 1; min-width: 0; min-height: 52px; border: 0; background: none; color: inherit; font: inherit; }
+.search-page__input:focus-visible { outline: 0; }
+.search-page__form:focus-within { border-color: var(--star-warm); }
+.search-page__results { margin-top: 24px; }
+.search-page__empty { color: var(--ink-soft); }
+.search-result { display: block; padding: 16px 0; }
+.search-result__title { font-size: 18px; font-weight: 500; }
+.search-result__meta, .search-result__excerpt { color: var(--ink-soft); font-size: 14px; }
+mark { background: none; color: var(--star-warm); }
+
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 0 var(--gutter) 48px; color: var(--ink-soft); font-size: 14px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer p { margin: 0; line-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

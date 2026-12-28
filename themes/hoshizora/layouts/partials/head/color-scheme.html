@@ -1,0 +1,6 @@
+{{- /* 夜空のテーマなので常にダーク。引き継いだスクリプトが使う文言だけを渡す。 */ -}}
+{{- $i18n := dict
+  "copyCode"        (T "copyCode")
+  "searchEmpty"     (T "searchEmpty")
+  "searchNoResults" (T "searchNoResults") -}}
+<script>window.lgI18n = {{ $i18n | jsonify | safeJS }};</script>

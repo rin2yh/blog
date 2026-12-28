@@ -1,0 +1,5 @@
+{{- /* 星のアイコン。
+  category: カテゴリ名（色は CSS の .star--<名前>）/ minutes: 読了時間 / ring: 輪で描くか */ -}}
+{{- $r := 5.5 -}}
+{{- if and .minutes (not .ring) }}{{ $r = math.Min (add 2 (mul .minutes 0.9)) 16 }}{{ end -}}
+<svg class="star star--{{ .category }}{{ if .ring }} star--ring{{ end }}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="{{ $r }}"/></svg>

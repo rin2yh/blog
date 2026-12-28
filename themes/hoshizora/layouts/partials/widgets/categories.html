@@ -1,0 +1,9 @@
+<section class="widget">
+  <h2 class="widget__title">{{ T "categories" }}</h2>
+  {{- range site.Taxonomies.categories.ByCount }}
+    {{- $name := lower .Page.LinkTitle }}
+    <a class="category-link" href="{{ .Page.RelPermalink }}">
+      {{ partial "star.html" (dict "category" $name "minutes" 9 "ring" (eq $name "external")) }}{{ .Page.LinkTitle }}
+    </a>
+  {{- end }}
+</section>

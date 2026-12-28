@@ -1,6 +1,6 @@
 ## 技術スタック
 - [Hugo](https://gohugo.io/)
-- [Hugo theme Stack](https://stack.jimmycai.com/)
+- テーマ: [hoshizora](themes/hoshizora/README.md)（土台は [stack-liquid-glass](https://github.com/rin2yh/hugo-theme-stack-liquid-glass)）
 
 ## 記事の公開日
 

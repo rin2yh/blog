@@ -1,0 +1,20 @@
+{{- /* トップは回せる夜空、ほかのページは細い夜空の帯。 */ -}}
+{{- $band := (resources.Get "sky/band.jpg").Process "webp q82" -}}
+<header class="sky{{ if .IsHome }} sky--home{{ end }}" style="--sky: url('{{ $band.RelPermalink }}')">
+  {{- if .IsHome }}
+    <div class="sky__viewer" id="sky" role="img" aria-label="月明かりの雪山と湖、冬の星空"></div>
+  {{- end }}
+  <nav class="sky__nav" aria-label="メイン">
+    {{- range .Site.Menus.main }}
+      <a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) (eq .URL $.RelPermalink) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+    {{- end }}
+  </nav>
+  {{- if .IsHome }}
+    <div class="sky__title">
+      <h1>{{ .Site.Title }}</h1>
+      <p>{{ .Site.Params.description }}</p>
+    </div>
+  {{- else }}
+    <a class="sky__home" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+  {{- end }}
+</header>

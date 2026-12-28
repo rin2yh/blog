@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}" data-theme="dark">
+  <head>
+    {{- partialCached "head/color-scheme.html" . .Language.Lang -}}
+    {{- partial "head/head.html" . -}}
+  </head>
+  <body>
+    {{ partial "header.html" . }}
+    <div class="page">
+      <main class="page__main">
+        {{- block "main" . }}{{ end -}}
+      </main>
+      {{- block "aside" . }}
+        <aside class="page__aside">{{ partial "sidebar.html" . }}</aside>
+      {{- end }}
+    </div>
+    {{ partial "footer.html" . }}
+    {{ partial "mobile-actions.html" . }}
+
+    {{- partial "mermaid.html" . -}}
+    {{- if .Store.Get "hasMermaid" }}
+      <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+      </script>
+    {{- end }}
+  </body>
+</html>
