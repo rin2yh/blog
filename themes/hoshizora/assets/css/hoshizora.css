@@ -150,7 +150,8 @@ img { max-width: 100%; height: auto; }
 .contributions__total { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .contributions__total a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .contributions__total a:hover { color: var(--star-warm); }
-.contributions__sky { position: relative; height: 280px; margin-inline: -20px; } /* 左右へはみ出して流星を長く見せる */
+.contributions > :is(.section-title, .contributions__total) { position: relative; z-index: 1; width: fit-content; }
+.contributions__sky { position: relative; height: 280px; margin: -110px -20px 0; } /* 見出しの後ろと左右へ広げて流星を長く見せる */
 .contributions__sky canvas {
   display: block;
   width: 100%;
@@ -159,7 +160,7 @@ img { max-width: 100%; height: auto; }
   mask: linear-gradient(transparent, #000 90px), linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent);
   mask-composite: intersect;
 }
-.contributions__tip { position: absolute; padding: 2px 10px; border-radius: 6px; background: var(--glass-white-md); font-size: 14px; white-space: nowrap; pointer-events: none; }
+.contributions__tip { position: absolute; z-index: 2; padding: 2px 10px; border-radius: 6px; background: var(--glass-white-md); font-size: 14px; white-space: nowrap; pointer-events: none; }
 
 /* サイドバー */
 .year-link { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; font-size: 15px; }

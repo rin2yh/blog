@@ -189,8 +189,8 @@ const drawMeteor = (m, origin, t, now) => {
   ctx.translate(x, y);
   ctx.rotate(m.angle);
   // 外側の淡いにじみから細い芯へ重ねる
-  for (const [spread, alpha] of [[5.2, 0.05], [2.6, 0.13], [1, 1]]) {
-    const half = (light) => Math.max(0.32, Math.min(m.fireball ? 1.7 : 1.15, 0.3 + light * 0.62)) * spread;
+  for (const [spread, alpha] of [[4.4, 0.018], [3.5, 0.025], [2.7, 0.04], [2, 0.07], [1.5, 0.14], [1, 1]]) {
+    const half = (light) => Math.max(0.32, Math.min(m.fireball ? 1.3 : 1.05, 0.3 + light * 0.62)) * spread;
     const gradient = ctx.createLinearGradient(tail * length, 0, head * length, 0);
     points.forEach(({ u, light }, i) => {
       const color = mix(hue(u), WHITE, spread === 1 ? light * 0.45 : 0).map(Math.round);
@@ -341,7 +341,7 @@ const point = (event) => {
   if (!nearest) return;
   tip.textContent = `${nearest.date.getUTCMonth() + 1}/${nearest.date.getUTCDate()} ${nearest.count} 件`;
   tip.style.left = `${Math.min(width - tip.offsetWidth - EDGE, Math.max(EDGE, nearest.x - tip.offsetWidth / 2))}px`;
-  tip.style.top = `${top - cell - 40}px`;
+  tip.style.top = `${top - cell / 2 - 34}px`;
 };
 const leave = () => {
   previous = undefined;
