@@ -183,7 +183,7 @@ img { max-width: 100%; height: auto; }
 .article-content a:not(.ogp-card) { color: var(--star-blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .article-content a:not(.ogp-card):hover { color: var(--star-warm); }
 .article-content img { border-radius: 6px; }
-.article-content blockquote { margin: 0 0 1.4em; padding: 4px 20px; border: 1px solid var(--line); border-radius: 8px; color: #c3cfe8; }
+.article-content blockquote { margin: 0 0 1.4em; padding: 0 0 0 16px; border: solid var(--glass-border-bright); border-width: 0 0 0 3px; border-radius: 0; color: #c3cfe8; }
 .article-content blockquote > :last-child { margin-bottom: 0; }
 .article-content table { display: block; overflow-x: auto; border-collapse: collapse; }
 .article-content :is(th, td) { padding: 8px 14px; border: 1px solid var(--line); text-align: left; }
