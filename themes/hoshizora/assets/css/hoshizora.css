@@ -175,6 +175,10 @@ img { max-width: 100%; height: auto; }
 .article-header { margin-bottom: 40px; }
 .article-header__cover { display: block; width: 100%; margin-bottom: 24px; border-radius: 8px; }
 .article-header__desc { margin: 0 0 12px; color: #c3cfe8; }
+.slide { margin-bottom: 40px; }
+.slide iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; }
+.slide a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--star-blue); text-decoration: underline; text-underline-offset: 4px; }
+.slide a:hover { color: var(--star-warm); }
 .article-content { line-height: 1.95; }
 .article-content > :first-child { margin-top: 0; }
 .article-content :is(h2, h3, h4) { margin: 2.4em 0 0.8em; font-weight: 600; line-height: 1.5; scroll-margin-top: 24px; }

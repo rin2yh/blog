@@ -1,6 +1,6 @@
 {{- /* 一覧の 1 記事。横の星は、色がカテゴリ、大きさが読了時間、輪が外部サイトの記事を表す。 */ -}}
 {{- $link := partial "helper/external-link.html" . -}}
-{{- $showTime := and (not $link.isExternal) (ne .Params.readingTime false) -}}
+{{- $showTime := and (not $link.isExternal) (ne .Params.readingTime false) (gt .ReadingTime 0) -}}
 <article class="post">
   {{ partial "star.html" (dict "category" (partial "main-category.html" .) "minutes" .ReadingTime "ring" $link.isExternal) }}
   <div>
@@ -9,8 +9,6 @@
     </h3>
     <p class="post__meta">
       {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format site.Params.dateFormat.published }}</time>{{ end }}
-      {{- /* 外部の記事はページを開く機会がないので、発表したイベントなどの説明をここに出す */ -}}
-      {{- if $link.isExternal }}{{ with .Description }}<span>{{ . }}</span>{{ end }}{{ end }}
       {{- range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
       {{- if $showTime }}<span>{{ T "readingTime" (dict "Count" .ReadingTime) }}</span>{{ end }}
       {{- range first 5 (.GetTerms "tags") }}<a href="{{ .RelPermalink }}">#{{ partial "helper/tag-name.html" .LinkTitle }}</a>{{ end -}}

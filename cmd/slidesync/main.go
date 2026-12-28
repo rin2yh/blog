@@ -1,5 +1,5 @@
 // slidesync は rin2yh/slides のデッキを走査し、blogにまだ記事が無いものを
-// externalUrl付きの記事として生成する。
+// スライドを埋め込んだ記事として生成する。
 //
 // 作った記事はmarkdownの箇条書きで -out に書き出す。何も作らなければ空になる。
 //
@@ -36,7 +36,7 @@ type deck struct {
 }
 
 // content/post の記事はすべてTOML frontmatterなので、その形だけを見る。
-var externalURLRe = regexp.MustCompile(`(?m)^\s*externalUrl\s*=\s*['"]([^'"]+)['"]`)
+var slideRe = regexp.MustCompile(`(?m)^\s*slide\s*=\s*['"]([^'"]+)['"]`)
 
 func main() {
 	baseURL := flag.String("base", defaultBaseURL, "スライドの公開URLのベース")
@@ -81,7 +81,7 @@ func run(slidesRepo, baseURL, contentDir string, list io.Writer) error {
 		return fmt.Errorf("デッキが見つかりません: %s", filepath.Join(slidesRepo, deckGlob))
 	}
 
-	published, err := collectExternalURLs(contentDir)
+	published, err := collectSlides(contentDir)
 	if err != nil {
 		return err
 	}
@@ -183,9 +183,9 @@ func unquote(s string) string {
 	return s
 }
 
-// collectExternalURLs は掲載済みのURLを集める。パスやファイル名ではなくURLで
+// collectSlides は掲載済みのURLを集める。パスやファイル名ではなくURLで
 // 突き合わせるので、記事を移動しても壊れない。
-func collectExternalURLs(contentDir string) (map[string]bool, error) {
+func collectSlides(contentDir string) (map[string]bool, error) {
 	urls := map[string]bool{}
 
 	err := filepath.WalkDir(contentDir, func(path string, d fs.DirEntry, err error) error {
@@ -199,7 +199,7 @@ func collectExternalURLs(contentDir string) (map[string]bool, error) {
 		if err != nil {
 			return err
 		}
-		for _, m := range externalURLRe.FindAllStringSubmatch(string(b), -1) {
+		for _, m := range slideRe.FindAllStringSubmatch(string(b), -1) {
 			urls[strings.TrimSuffix(m[1], "/")] = true
 		}
 		return nil
@@ -210,16 +210,15 @@ func collectExternalURLs(contentDir string) (map[string]bool, error) {
 	return urls, nil
 }
 
-// renderPost の出力は既存のexternal記事に合わせてある。archetypes/external.md とは
-// draft と categories と tags が違うので、片方を直すときはもう片方も見ること。
+// renderPost の slide は、themes/hoshizora の article/slide.html が埋め込みに使う。
 func renderPost(d deck, url string) string {
 	return fmt.Sprintf(`+++
 date = %s
 draft = false
 title = %s
-categories = ['tech', 'external']
+categories = ['tech']
 tags = ['slide']
-externalUrl = %s
+slide = %s
 +++
 `, tomlString(d.date+timeSuffix), tomlString(d.title), tomlString(url))
 }

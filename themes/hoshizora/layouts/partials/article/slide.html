@@ -1,0 +1,27 @@
+{{- /* 登壇スライドの埋め込み。記事の slide に書いた公開 URL から、埋め込み用の URL を決める。
+  埋め込めないときも、元の資料へのリンクは残す。 */ -}}
+{{- with .Params.slide -}}
+  {{- $url := . -}}
+  {{- $src := $url -}}
+  {{- $host := (urls.Parse $url).Host -}}
+  {{- if eq $host "www.docswell.com" -}}
+    {{- $src = printf "https://www.docswell.com/slide/%s/embed" (index (split (path.Base $url) "-") 0) -}}
+  {{- else if eq $host "speakerdeck.com" -}}
+    {{- /* 埋め込み用の ID は公開 URL に含まれないので、oEmbed で調べる */ -}}
+    {{- $src = "" -}}
+    {{- $res := try (resources.GetRemote (printf "https://speakerdeck.com/oembed.json?%s" (querify "url" $url))) -}}
+    {{- with $res.Err -}}
+      {{- warnf "slide: %q の埋め込み先を取得できませんでした: %s" $url . -}}
+    {{- end -}}
+    {{- with $res.Value -}}
+      {{- $html := (. | transform.Unmarshal).html -}}
+      {{- $src = index (findRE `https://speakerdeck\.com/player/[0-9a-f]+` $html 1) 0 | default "" -}}
+    {{- end -}}
+  {{- end -}}
+  <div class="slide">
+    {{- with $src }}
+      <iframe src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe>
+    {{- end }}
+    <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">元の資料を開く</a>
+  </div>
+{{- end -}}

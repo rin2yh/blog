@@ -92,9 +92,9 @@ jobs:
 
           $(cat "${RUNNER_TEMP}/created.md")
 
-          タグや \`draft\` はマージ前に必要なら直してください。
+          イベント名（\`description\`）を書き足し、タグや \`draft\` はマージ前に必要なら直してください。
 
           > [!NOTE]
           > \`GITHUB_TOKEN\` で作った PR なので、他の workflow は起動しません。
-          > 生成されるのは本文が空のリンク記事なので textlint の対象はありません。
+          > 生成されるのは本文が空のスライド記事なので textlint の対象はありません。
           EOF
