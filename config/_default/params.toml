@@ -10,8 +10,10 @@ googleAnalytics = "G-M2XSPTPQFB"
 shareIcon = "brand-twitter"
 # OGP画像には既定でサイト名を描画する。既存記事で従来の画像を維持する場合は、
 # 記事のフロントマターに ogpSiteName = false を指定する。
+# skyFrom 以降の日付の記事は夜空の背景になる。過去の記事の画像を変えないため動かさない。
 [ogp]
 siteName = true
+skyFrom = "2026-12-29T00:00:00+09:00"
 [footer]
 since = 2026
 customText = ""

@@ -22,6 +22,10 @@ go run ./cmd/sky -at 2027-04-01T21:00         # 日時を変える
 
 `assets/sky/` の画像と星座の線が書き換わる。星、月、天の川の位置は計算した実際のもの。6 等星より暗い星と天の川の濃淡、月の大きさは演出で、山と木々は `internal/sky/data/landscape.png` の固定素材。
 
+## OGP 画像
+
+`params.ogp.skyFrom` 以降の日付の記事は `assets/sky/ogp.jpg` にタイトルを載せる。差し替えると共有済みの記事の画像も変わるため、空を描き直してもこの 1 枚は書き換えない。
+
 ## 同梱しているもの
 
 - `assets/js/vendor/photo-sphere-viewer.js`, `assets/css/photo-sphere-viewer.css`: [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/)（MIT）。更新は `mise run sky:viewer`
