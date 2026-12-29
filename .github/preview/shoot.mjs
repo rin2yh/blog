@@ -26,7 +26,11 @@ async function startServer() {
 }
 
 async function captureScreenshot(browser, target, dir, viewport) {
-  const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+  // 動きを抑え、流星群などのアニメーションが終わった姿を撮る
+  const page = await browser.newPage({
+    viewport: { width: viewport.width, height: viewport.height },
+    reducedMotion: 'reduce',
+  });
   try {
     const resp = await page.goto(target, { waitUntil: 'load', timeout: 30000 });
     if (!resp?.ok()) {

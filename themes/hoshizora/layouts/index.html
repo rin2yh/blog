@@ -1,4 +1,6 @@
 {{ define "main" }}
   {{- $pages := where site.RegularPages "Section" "in" site.Params.mainSections -}}
-  {{ partial "post-list.html" (dict "paginator" (.Paginate $pages) "heading" (T "recentPosts")) }}
+  {{- $paginator := .Paginate $pages -}}
+  {{ partial "post-list.html" (dict "paginator" $paginator "heading" (T "recentPosts")) }}
+  {{- if eq $paginator.PageNumber 1 }}{{ partial "contributions.html" . }}{{ end }}
 {{ end }}

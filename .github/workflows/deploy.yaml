@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 15 * * *' # 毎日 00:17 JST。トップページの流星群に前日までの活動を反映する
   workflow_dispatch:
 
 permissions: {}
@@ -45,6 +47,8 @@ jobs:
         uses: ./.github/actions/build
         with:
           base-url: ${{ steps.pages.outputs.base_url }}
+          # 定期実行は活動の更新が目的なので、取得できなければ前日の表示を残す
+          require-contributions: ${{ github.event_name == 'schedule' }}
 
       - name: Record publication dates
         env:
