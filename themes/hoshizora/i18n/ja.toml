@@ -8,7 +8,7 @@ other = "過去の記事を見る"
 other = "記事はまだありません。"
 
 [contributions]
-other = "GitHub Contribution"
+other = "GitHub Contributions"
 
 [contributionsTotal]
 other = "直近 1 年で {{ .Total }} 件"
