@@ -23,7 +23,7 @@ go run ./cmd/sky -at 2027-04-01T21:00         # 日時を変える
 
 `assets/sky/` の画像と星座の線が書き換わる。星、月、天の川の位置は計算した実際のもの。6 等星より暗い星と天の川の濃淡、月の大きさは演出で、山と木々は `internal/sky/data/landscape.png` の固定素材。
 
-## コードのあしあと
+## Contributions
 
 トップページの記事一覧の下に、GitHub の草を星に見立てて並べる。画面に入ると流星群が降り、通った日に星が灯る。
 
@@ -36,4 +36,4 @@ go run ./cmd/sky -at 2027-04-01T21:00         # 日時を変える
 ## 同梱しているもの
 
 - `assets/js/vendor/photo-sphere-viewer.js`, `assets/css/photo-sphere-viewer.css`: [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/)（MIT）。更新は `mise run sky:viewer`
-- `assets/fonts/zen-kurenaido-subset.woff2`: [Zen Kurenaido](https://github.com/googlefonts/zen-kurenaido)（OFL）。サイト名と見出しで使う文字だけを含む。見出しに新しい漢字を足すときは作り直す
+- `assets/fonts/zen-kurenaido-subset.woff2`: [Zen Kurenaido](https://github.com/googlefonts/zen-kurenaido)（OFL）。サイト名と見出しで使う文字だけを含む。見出しに新しい漢字や英字を足すときは作り直す
