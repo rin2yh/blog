@@ -3,6 +3,7 @@
 {{- with .Params.slide -}}
   {{- $url := . -}}
   {{- $src := $url -}}
+  {{- $marp := false -}}
   {{- $host := (urls.Parse $url).Host -}}
   {{- if eq $host "www.docswell.com" -}}
     {{- $src = printf "https://www.docswell.com/slide/%s/embed" (index (split (path.Base $url) "-") 0) -}}
@@ -17,10 +18,12 @@
       {{- $html := (. | transform.Unmarshal).html -}}
       {{- $src = index (findRE `https://speakerdeck\.com/player/[0-9a-f]+` $html 1) 0 | default "" -}}
     {{- end -}}
+  {{- else -}}
+    {{- $marp = true -}}
   {{- end -}}
   <div class="slide">
     {{- with $src }}
-      <iframe src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe>
+      <div class="slide__frame{{ if $marp }} slide__frame--marp{{ end }}"><iframe src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe></div>
     {{- end }}
     <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">元の資料を開く</a>
   </div>

@@ -176,7 +176,12 @@ img { max-width: 100%; height: auto; }
 .article-header__cover { display: block; width: 100%; margin-bottom: 24px; border-radius: 8px; }
 .article-header__desc { margin: 0 0 12px; color: #c3cfe8; }
 .slide { margin-bottom: 40px; }
-.slide iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; }
+.slide__frame { aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; }
+.slide__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* Marp の操作バーは大きさが固定で、狭い画面ではスライドに重なる。大きく描いてから縮めて、バーを小さくする。 */
+@media (max-width: 640px) {
+  .slide__frame--marp iframe { width: 160%; height: 160%; transform: scale(0.625); transform-origin: 0 0; }
+}
 .slide a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--star-blue); text-decoration: underline; text-underline-offset: 4px; }
 .slide a:hover { color: var(--star-warm); }
 .article-content { line-height: 1.95; }
