@@ -26,7 +26,11 @@ async function startServer() {
 }
 
 async function captureScreenshot(browser, target, dir, viewport) {
-  const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+  // 動きを抑え、流星群などのアニメーションが終わった姿を撮る
+  const page = await browser.newPage({
+    viewport: { width: viewport.width, height: viewport.height },
+    reducedMotion: 'reduce',
+  });
   try {
     const resp = await page.goto(target, { waitUntil: 'load', timeout: 30000 });
     if (!resp?.ok()) {
@@ -37,14 +41,6 @@ async function captureScreenshot(browser, target, dir, viewport) {
     if (await page.locator('#sky').count()) {
       await page.waitForSelector('#sky.is-ready', { timeout: 30000 });
       await page.waitForTimeout(1000);
-    }
-
-    // 流星群は画面に入ってから降り始めるので、すべての星が灯るまで待つ
-    const contributions = page.locator('#contributions');
-    if (await contributions.count()) {
-      await contributions.scrollIntoViewIfNeeded();
-      await page.waitForSelector('#contributions.is-done', { timeout: 60000 });
-      await page.evaluate(() => scrollTo(0, 0));
     }
 
     await page.screenshot({ path: join(dir, `${viewport.key}.png`), fullPage: true });

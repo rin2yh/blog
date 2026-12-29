@@ -8,7 +8,8 @@ const tip = sky.querySelector('.contributions__tip');
 const ctx = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const EDGE = 20; // 左右の余白。CSS のはみ出しと合わせる
+const style = getComputedStyle(sky);
+const EDGE = parseFloat(style.getPropertyValue('--edge')); // 左右へはみ出した幅
 const TINTS = [[158, 188, 255], [170, 200, 255], [214, 228, 255], [255, 200, 140]]; // 濃さ 1〜4 の色
 const SIZES = [1.3, 2.2, 3.3, 4.8]; // 濃さ 1〜4 のにじみの直径（1 日のマスを 1 とする）
 const WHITE = [255, 255, 255];
@@ -49,16 +50,20 @@ const sprites = TINTS.map((tint, i) => {
       const r = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
       const core = Math.exp(-((r / (0.06 + i * 0.004)) ** 2));
       const halo = (0.12 + 0.035 * i) * Math.exp(-r * 6.5) + 0.03 * Math.max(0, 1 - r) ** 3;
-      image.data.set([...mix(tint, WHITE, core * 1.4), clamp(core * 1.3 + halo * 2.2) * 255], (y * size + x) * 4);
+      const white = clamp(core * 1.4);
+      const at = (y * size + x) * 4;
+      for (let k = 0; k < 3; k++) image.data[at + k] = tint[k] + (255 - tint[k]) * white;
+      image.data[at + 3] = clamp(core * 1.3 + halo * 2.2) * 255;
     }
   }
   c.putImageData(image, 0, 0);
   return sprite;
 });
 
-let width, height, cell, left, top, columns, visible;
+let width, height, cell, left, top, columns, visible, months;
 let shower; // { from, end, meteors, origin, litAt }
-let trains = []; // 火球のあとに残る痕
+let done = false; // 流星群が降り終えたか
+let train; // 火球のあとに残る痕
 let trace = []; // なぞった跡
 
 const layout = () => {
@@ -73,10 +78,17 @@ const layout = () => {
   cell = (width - EDGE * 2) / columns;
   left = EDGE + cell / 2;
   top = height - 40 - cell * 6.5;
-  visible = stars.filter((s) => s.week >= weeks - columns);
+  const firstWeek = weeks - columns;
+  visible = stars.filter((s) => s.week >= firstWeek);
+  months = [];
   for (const s of visible) {
-    s.x = left + (s.week - (weeks - columns) + s.shiftX) * cell;
+    s.x = left + (s.week - firstWeek + s.shiftX) * cell;
     s.y = top + (s.row + s.shiftY) * cell;
+
+    // 月の名前は、その月の最初の日曜を含む週に合わせる
+    const x = EDGE + (s.week - firstWeek) * cell;
+    if (s.row !== 0 || s.date.getUTCDate() > 7 || x - (months.at(-1)?.x ?? -Infinity) < 36 || x > width - EDGE - 28) continue;
+    months.push({ x, name: `${s.date.getUTCMonth() + 1}月` });
   }
 };
 
@@ -105,7 +117,7 @@ const createShower = (now) => {
     const angle = Math.atan2(middle - origin.y, x - origin.x);
     const distance = (y) => (y - origin.y) / Math.sin(angle);
     near[band] = {
-      angle, fireball,
+      x, angle, fireball,
       at: i < few ? i * 850 + between(0, 260) : burst + surge * late ** 0.8 + between(0, 90),
       from: distance(between(0.1, 0.75) * top),
       to: distance(top + cell * between(7, 8.5)),
@@ -140,7 +152,7 @@ const createShower = (now) => {
       const band = Math.min(count - 1, Math.max(0, Math.floor((across - begin) / gap)));
       const m = near[band];
       const reach = Math.max(0, Math.hypot(x - origin.x, y - origin.y) - m.from) / m.speed;
-      return m.at + reach + 110 + Math.abs(across - begin - (band + 0.5) * gap) * 9;
+      return m.at + reach + 110 + Math.abs(across - m.x) * 9;
     },
   };
 };
@@ -173,17 +185,16 @@ const drawMeteor = (m, origin, t, now) => {
   const x = origin.x + Math.cos(m.angle) * m.from;
   const y = origin.y + Math.sin(m.angle) * m.from;
   const head = Math.min(1, t / span);
-  if (m.fireball && head === 1 && !m.burnt) {
-    m.burnt = true;
-    trains.push({ x, y, angle: m.angle, length, phase: m.phase, at: now });
-  }
+  if (m.fireball && head === 1) train ??= { x, y, angle: m.angle, length, phase: m.phase, at: now };
   const tail = Math.max(0, (t - keep * 5) / span);
   if (head - tail < 0.004) return;
 
   const steps = 36;
   const points = Array.from({ length: steps + 1 }, (_, i) => {
     const u = tail + (head - tail) * i / steps;
-    return { u, light: brightness(u, m) * Math.exp(-(t - u * span) / keep) * m.power };
+    const light = brightness(u, m) * Math.exp(-(t - u * span) / keep) * m.power;
+    const color = hue(u);
+    return { u, light, glow: color.map(Math.round), core: mix(color, WHITE, light * 0.45).map(Math.round) };
   });
   ctx.save();
   ctx.translate(x, y);
@@ -192,9 +203,8 @@ const drawMeteor = (m, origin, t, now) => {
   for (const [spread, alpha] of [[4.4, 0.018], [3.5, 0.025], [2.7, 0.04], [2, 0.07], [1.5, 0.14], [1, 1]]) {
     const half = (light) => Math.max(0.32, Math.min(m.fireball ? 1.3 : 1.05, 0.3 + light * 0.62)) * spread;
     const gradient = ctx.createLinearGradient(tail * length, 0, head * length, 0);
-    points.forEach(({ u, light }, i) => {
-      const color = mix(hue(u), WHITE, spread === 1 ? light * 0.45 : 0).map(Math.round);
-      gradient.addColorStop(i / steps, `rgba(${color},${clamp(light * alpha * 1.25).toFixed(3)})`);
+    points.forEach(({ light, glow, core }, i) => {
+      gradient.addColorStop(i / steps, `rgba(${spread === 1 ? core : glow},${clamp(light * alpha * 1.25).toFixed(3)})`);
     });
     ctx.fillStyle = gradient;
     ctx.beginPath();
@@ -207,31 +217,29 @@ const drawMeteor = (m, origin, t, now) => {
 };
 
 // 火球の痕は、上空の風でゆがみながら薄れる
-const drawTrains = (now) => {
+const drawTrain = (now) => {
   const life = 4200;
-  trains = trains.filter(({ at }) => now - at < life);
+  if (!train || now - train.at >= life) return;
+  const { x, y, angle, length, phase, at } = train;
+  const age = (now - at) / 1000;
+  const fade = (1 - (now - at) / life) ** 2;
+  const steps = 26;
+  const point = (i) => [length * i / steps, (Math.sin(i / 5 + phase) + 0.5 * Math.sin(i / 2.4 + phase * 2)) * age * 1.6];
   ctx.strokeStyle = '#a9e2d2';
-  for (const { x, y, angle, length, phase, at } of trains) {
-    const age = (now - at) / 1000;
-    const fade = (1 - (now - at) / life) ** 2;
-    const steps = 26;
-    const point = (i) => [length * i / steps, (Math.sin(i / 5 + phase) + 0.5 * Math.sin(i / 2.4 + phase * 2)) * age * 1.6];
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    for (let i = 1; i <= steps; i++) {
-      for (const [w, alpha] of [[1.2 + age * 0.7, 0.3], [4 + age * 2.6, 0.09]]) {
-        ctx.globalAlpha = alpha * fade * Math.sin(Math.PI * (i / steps) ** 1.5) ** 2;
-        ctx.lineWidth = w;
-        ctx.beginPath();
-        ctx.moveTo(...point(i - 1));
-        ctx.lineTo(...point(i));
-        ctx.stroke();
-      }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  for (let i = 1; i <= steps; i++) {
+    for (const [w, alpha] of [[1.2 + age * 0.7, 0.3], [4 + age * 2.6, 0.09]]) {
+      ctx.globalAlpha = alpha * fade * Math.sin(Math.PI * (i / steps) ** 1.5) ** 2;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(...point(i - 1));
+      ctx.lineTo(...point(i));
+      ctx.stroke();
     }
-    ctx.restore();
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 };
 
 const drawTrace = (now) => {
@@ -253,15 +261,9 @@ const drawTrace = (now) => {
 };
 
 const drawMonths = () => {
-  ctx.fillStyle = '#a9b8db';
-  ctx.font = `13px ${getComputedStyle(sky).fontFamily}`;
-  let last = -Infinity;
-  for (const s of visible) {
-    const x = left + (s.week - (weeks - columns) - 0.5) * cell;
-    if (s.row !== 0 || s.date.getUTCDate() > 7 || x - last < 36 || x > width - EDGE - 28) continue;
-    ctx.fillText(`${s.date.getUTCMonth() + 1}月`, x, top + cell * 6.5 + 22);
-    last = x;
-  }
+  ctx.fillStyle = style.color;
+  ctx.font = `13px ${style.fontFamily}`;
+  for (const { x, name } of months) ctx.fillText(name, x, top + cell * 6.5 + 22);
 };
 
 const drawStars = (now) => {
@@ -292,7 +294,7 @@ const draw = (now) => {
   drawMonths();
   ctx.globalCompositeOperation = 'lighter';
   drawStars(now);
-  drawTrains(now);
+  drawTrain(now);
   if (shower) for (const m of shower.meteors) drawMeteor(m, shower.origin, now - shower.from - m.at, now);
   drawTrace(now);
   ctx.globalCompositeOperation = 'source-over';
@@ -302,7 +304,7 @@ const light = (s, now) => { s.lit ??= s.hit = now; };
 const finish = (now) => {
   for (const s of stars) light(s, now); // 狭い画面で隠れている日も灯し、幅が変わっても抜けを作らない
   shower = undefined;
-  sky.classList.add('is-done');
+  done = true;
 };
 
 let frame;
@@ -368,7 +370,7 @@ if (!calm) {
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     if (!entry.isIntersecting) return;
-    if (!shower && entry.intersectionRatio >= 0.6 && !sky.classList.contains('is-done')) {
+    if (!shower && entry.intersectionRatio >= 0.6 && !done) {
       shower = createShower(performance.now());
     }
     frame = requestAnimationFrame(tick);

@@ -20,7 +20,6 @@ import (
 
 const (
 	defaultEndpoint = "https://api.github.com/graphql"
-	dateLayout      = "2006-01-02"
 	query           = `query($login: String!) {
   user(login: $login) {
     contributionsCollection {
@@ -155,7 +154,7 @@ func parse(user string, body []byte) (calendar, error) {
 	var next time.Time
 	for _, week := range source.Weeks {
 		for _, day := range week.ContributionDays {
-			date, err := time.Parse(dateLayout, day.Date)
+			date, err := time.Parse(time.DateOnly, day.Date)
 			if err != nil {
 				return calendar{}, err
 			}

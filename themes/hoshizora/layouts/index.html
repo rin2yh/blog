@@ -2,5 +2,5 @@
   {{- $pages := where site.RegularPages "Section" "in" site.Params.mainSections -}}
   {{- $paginator := .Paginate $pages -}}
   {{ partial "post-list.html" (dict "paginator" $paginator "heading" (T "recentPosts")) }}
-  {{- if eq $paginator.PageNumber 1 }}{{ partialCached "contributions.html" . }}{{ end }}
+  {{- if eq $paginator.PageNumber 1 }}{{ partial "contributions.html" . }}{{ end }}
 {{ end }}
