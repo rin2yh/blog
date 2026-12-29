@@ -72,8 +72,10 @@ draft = false
 title = 'PlantUMLビューア「pumlv」'
 categories = ['tech']
 tags = ['slide']
-slide = 'https://slides.rin2yh.com/pumlv-go/'
+readingTime = false
 +++
+
+{{< slide "https://slides.rin2yh.com/pumlv-go/" >}}
 `
 	if got != want {
 		t.Errorf("renderPost() =\n%s\nwant\n%s", got, want)

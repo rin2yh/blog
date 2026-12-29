@@ -5,6 +5,8 @@ title = 'Recurrent Effective Go 〜改めての学び〜'
 description = 'Go Connect #11での発表資料'
 categories = ['tech']
 tags = ['slide', 'go']
-slide = 'https://speakerdeck.com/rin2yh/recurrent-effective-go-gai-metenoxue-bi'
+readingTime = false
 ogpSiteName = false
 +++
+
+{{< slide "https://speakerdeck.com/rin2yh/recurrent-effective-go-gai-metenoxue-bi" >}}

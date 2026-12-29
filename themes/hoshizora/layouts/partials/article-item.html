@@ -1,6 +1,6 @@
 {{- /* 一覧の 1 記事。横の星は、色がカテゴリ、大きさが読了時間、輪が外部サイトの記事を表す。 */ -}}
 {{- $link := partial "helper/external-link.html" . -}}
-{{- $showTime := and (not $link.isExternal) (ne .Params.readingTime false) (gt .ReadingTime 0) -}}
+{{- $showTime := and (not $link.isExternal) (ne .Params.readingTime false) -}}
 <article class="post">
   {{ partial "star.html" (dict "category" (partial "main-category.html" .) "minutes" .ReadingTime "ring" $link.isExternal) }}
   <div>

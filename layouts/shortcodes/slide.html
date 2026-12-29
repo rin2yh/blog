@@ -1,6 +1,7 @@
-{{- /* 登壇スライドの埋め込み。記事の slide に書いた公開 URL から、埋め込み用の URL を決める。
-  埋め込めないときも、元の資料へのリンクは残す。 */ -}}
-{{- with .Params.slide -}}
+{{- /* 登壇スライドの埋め込み。使い方: slide "https://…" をショートコードとして本文に書く
+  公開 URL から埋め込み用の URL を決める。埋め込めないときも、元の資料へのリンクは残す。
+  見た目は assets/css/slide.css にあり、head/custom.html で読み込む。 */ -}}
+{{- with .Get 0 -}}
   {{- $url := . -}}
   {{- $src := $url -}}
   {{- $marp := false -}}
@@ -23,8 +24,8 @@
   {{- end -}}
   <div class="slide">
     {{- with $src }}
-      <div class="slide__frame{{ if $marp }} slide__frame--marp{{ end }}"><iframe src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe></div>
+      <div class="slide__frame{{ if $marp }} slide__frame--marp{{ end }}"><iframe src="{{ . }}" title="{{ $.Page.Title }}" loading="lazy" allowfullscreen></iframe></div>
     {{- end }}
-    <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">元の資料を開く</a>
+    <a class="slide__link" href="{{ $url }}" target="_blank" rel="noopener noreferrer">元の資料を開く</a>
   </div>
 {{- end -}}

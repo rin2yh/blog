@@ -36,7 +36,7 @@ type deck struct {
 }
 
 // content/post の記事はすべてTOML frontmatterなので、その形だけを見る。
-var slideRe = regexp.MustCompile(`(?m)^\s*slide\s*=\s*['"]([^'"]+)['"]`)
+var slideRe = regexp.MustCompile(`{{<\s*slide\s+"([^"]+)"`)
 
 func main() {
 	baseURL := flag.String("base", defaultBaseURL, "スライドの公開URLのベース")
@@ -210,7 +210,7 @@ func collectSlides(contentDir string) (map[string]bool, error) {
 	return urls, nil
 }
 
-// renderPost の slide は、themes/hoshizora の article/slide.html が埋め込みに使う。
+// renderPost の slide は layouts/shortcodes/slide.html で埋め込む。
 func renderPost(d deck, url string) string {
 	return fmt.Sprintf(`+++
 date = %s
@@ -218,9 +218,11 @@ draft = false
 title = %s
 categories = ['tech']
 tags = ['slide']
-slide = %s
+readingTime = false
 +++
-`, tomlString(d.date+timeSuffix), tomlString(d.title), tomlString(url))
+
+{{< slide %q >}}
+`, tomlString(d.date+timeSuffix), tomlString(d.title), url)
 }
 
 // tomlString は既存記事に合わせてシングルクォートのリテラル文字列にする。

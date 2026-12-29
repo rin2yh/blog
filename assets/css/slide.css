@@ -1,0 +1,9 @@
+/* 登壇スライドの埋め込み（layouts/shortcodes/slide.html）。どのテーマでも動くよう、色や書体は指定しない。 */
+.slide { margin-bottom: 1.5em; }
+.slide__frame { aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; }
+.slide .slide__frame iframe { display: block; width: 100%; height: 100%; max-width: none; border: 0; }
+.slide__link { display: inline-flex; align-items: center; min-height: 44px; }
+/* Marp の操作バーは大きさが固定で、狭い画面ではスライドに重なる。大きく描いてから縮めて、バーを小さくする。 */
+@media (max-width: 640px) {
+  .slide .slide__frame--marp iframe { width: 160%; height: 160%; transform: scale(0.625); transform-origin: 0 0; }
+}

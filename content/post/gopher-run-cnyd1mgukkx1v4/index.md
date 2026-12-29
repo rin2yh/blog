@@ -5,5 +5,7 @@ title = '一体いつから－ Gopher君が走らないと錯覚していた？'
 description = 'Ebitengine ぷちConf #4での発表資料'
 categories = ['tech']
 tags = ['slide', 'go', 'ebitengine']
-slide = 'https://www.docswell.com/s/rin2yh/5N714Q-gopher-run'
+readingTime = false
 +++
+
+{{< slide "https://www.docswell.com/s/rin2yh/5N714Q-gopher-run" >}}

@@ -5,5 +5,7 @@ title = 'TinyGoから理解するHID'
 description = 'TinyGo Conf 2026での発表資料'
 categories = ['tech']
 tags = ['slide']
-slide = 'https://slides.rin2yh.com/understanding-hid-through-tinygo/'
+readingTime = false
 +++
+
+{{< slide "https://slides.rin2yh.com/understanding-hid-through-tinygo/" >}}

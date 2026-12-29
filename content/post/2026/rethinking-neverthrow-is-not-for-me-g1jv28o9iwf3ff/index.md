@@ -5,6 +5,8 @@ title = 'Rethinking neverthrow is not for me'
 description = 'TSKaigi 2026 アフターパーティーでの発表資料'
 categories = ['tech']
 tags = ['slide']
-slide = 'https://www.docswell.com/s/rin2yh/Z4N4NW-rethinking-neverthrow-is-not-for-me'
+readingTime = false
 ogpSiteName = false
 +++
+
+{{< slide "https://www.docswell.com/s/rin2yh/Z4N4NW-rethinking-neverthrow-is-not-for-me" >}}

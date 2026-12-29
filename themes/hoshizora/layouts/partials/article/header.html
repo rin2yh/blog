@@ -17,7 +17,7 @@
   <p class="post__meta">
     {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format site.Params.dateFormat.published }}</time>{{ end }}
     {{- range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-    {{- if and (not $link.isExternal) (ne .Params.readingTime false) (gt .ReadingTime 0) }}<span>{{ T "readingTimeLabel" }}{{ T "readingTime" (dict "Count" .ReadingTime) }}</span>{{ end }}
+    {{- if and (not $link.isExternal) (ne .Params.readingTime false) }}<span>{{ T "readingTimeLabel" }}{{ T "readingTime" (dict "Count" .ReadingTime) }}</span>{{ end }}
     {{- range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ partial "helper/tag-name.html" .LinkTitle }}</a>{{ end -}}
   </p>
 </header>

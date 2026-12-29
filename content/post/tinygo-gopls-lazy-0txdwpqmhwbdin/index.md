@@ -5,5 +5,7 @@ title = 'tinygo.vimとgopls-lazyが噛み合わなかった話'
 description = 'tamachi.go #2での発表資料'
 categories = ['tech']
 tags = ['slide']
-slide = 'https://slides.rin2yh.com/tinygo-gopls-lazy/'
+readingTime = false
 +++
+
+{{< slide "https://slides.rin2yh.com/tinygo-gopls-lazy/" >}}
