@@ -1,9 +1,12 @@
 +++
-date = '2026-07-04T12:57:21+09:00'
+date = '2026-07-03T00:00:00+09:00'
 draft = false
 title = 'なぜGoのカバレッジはstmtとfnなのか'
-categories = ['tech', 'external']
+description = 'Asakusa.go #8での発表資料'
+categories = ['tech']
 tags = ['slide', 'go']
-externalUrl = 'https://www.docswell.com/s/rin2yh/K277VM-why-does-Go-use-statements-and-functions-for-coverage'
+readingTime = false
 ogpSiteName = false
 +++
+
+{{< slide "https://www.docswell.com/s/rin2yh/K277VM-why-does-Go-use-statements-and-functions-for-coverage" >}}

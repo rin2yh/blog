@@ -61,7 +61,7 @@ func TestParseDeck_Errors(t *testing.T) {
 	}
 }
 
-// 既存のexternal記事（content/post/why-go-coverage-stmt-fn-*/index.md）と同じ形。
+// 既存のスライドの記事（content/post/why-go-coverage-stmt-fn-*/index.md）と同じ形。
 func TestRenderPost(t *testing.T) {
 	d := deck{name: "pumlv-go", title: "PlantUMLビューア「pumlv」", date: "2026-07-29"}
 
@@ -70,10 +70,12 @@ func TestRenderPost(t *testing.T) {
 date = '2026-07-29T00:00:00+09:00'
 draft = false
 title = 'PlantUMLビューア「pumlv」'
-categories = ['tech', 'external']
+categories = ['tech']
 tags = ['slide']
-externalUrl = 'https://slides.rin2yh.com/pumlv-go/'
+readingTime = false
 +++
+
+{{< slide "https://slides.rin2yh.com/pumlv-go/" >}}
 `
 	if got != want {
 		t.Errorf("renderPost() =\n%s\nwant\n%s", got, want)
