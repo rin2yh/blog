@@ -1,101 +1,110 @@
 +++
-draft = true
+draft = false
 title = 'Rex Terminalでmulti-agent-shogunを再現してみた！'
 categories = ['tech']
 tags = ['Claude Code', 'Rex']
+mermaid = true
 +++
 
 ## はじめに
 
-[claude-code-plugins](https://github.com/rin2yh/claude-code-plugins)に、rex-shogunというClaude Codeのプラグインを置いています。[multi-agent-shogun](https://github.com/yohey-w/multi-agent-shogun)の階層構成を、tmuxの代わりにRexで動かすものです。ターミナルのRex上に、将軍・家老・軍師・足軽という役割のClaude Codeを並べて動かし、書状（ファイル）でやり取りさせます。
+rex-shogunというClaude Codeのプラグインをつくりました。
 
-作ったきっかけはRexでマルチエージェントのオーケストレーションができるという噂を聞いたことです。shogunを試すと面白そうだと思いました。また、手元に重いタスクがあり、Rexとshogunを組み合わせて試すとどうなるかを見てみたかったのです。
+https://github.com/rin2yh/claude-code-plugins/tree/main/plugins/rex-shogun
 
-作っている途中で、本家の作者が10体のエージェント体制を解散し、後継の[kagemusha](https://github.com/yohey-w/kagemusha)に移ったことを知りました。それでもshogunのインパクトはやはり大きく、自分でも一度やってみたかったのです。
+[multi-agent-shogun](https://github.com/yohey-w/multi-agent-shogun)を、tmuxの代わりにターミナルのRexで再現します。
+
+作ったきっかけはRexでマルチエージェントのオーケストレーションができるという噂を聞いたことです。それならshogunもRexで動かせそうで、試すと面白そうだと思いました。ちょうど手元に重いタスクがあったので、この組み合わせでどうなるかを見てみることにしました。
 
 本稿ではrex-shogunの仕組みと構成を紹介します。
 
 ## 仕組みと構成
 
-### 役割
+rex-shogunはターミナルのRex上に、将軍・家老・軍師・足軽という役割のClaude Codeを並べて動かし、書状（ファイル）でやり取りさせます。
 
-隊列は次の4つの役でできています。どれも1つのClaude Codeです。
-
-| 役 | 仕事 |
-|---|---|
-| 将軍 | 殿（私）の依頼を目的にまとめて家老へ下命し、結果を殿に伝える。殿の判断が要る事柄を戦況ペインに載せる |
-| 家老 | 下命を任務に分けて割り振り、合否を最終判断する。戦況板を書く |
-| 軍師 | 分析・設計・評価と、足軽の成果の検分 |
-| 足軽 | 任務を実行し、完了条件を確かめる |
-
-指示と報告は次のように流れます。
-
-```text
-殿 ─ 将軍 ⇄ 家老 ⇄ 軍師
-              │      ▲
-              ▼      │ 完了報告（検分の依頼）
-             足軽 ───┘
+```mermaid
+flowchart LR
+    tono["殿（私）"]
+    subgraph rex["Rexの隊列用セッション"]
+        subgraph honjin["honjinウィンドウ"]
+            shogun["将軍"]
+        end
+        subgraph jinchi["jinchiウィンドウ"]
+            karo["家老"]
+            gunshi["軍師"]
+            ashigaru["足軽（複数）"]
+        end
+    end
+    tono <-->|"依頼・報告"| shogun
+    shogun <-->|"書状"| karo
+    karo <-->|"書状"| gunshi
+    karo -->|"書状（任務）"| ashigaru
+    ashigaru -->|"書状（完了報告）"| gunshi
 ```
 
-家老は任務にBloomの分類で難易度L1〜L6を付けます。足軽には任せてよい難易度の上限があります。既定はhaikuがL3、sonnetがL5、opusがL6です。家老は、上限がその任務の難易度以上の足軽のうち、いちばん軽いモデルの空いている者を選びます。
+`/rex-shogun:deploy -n 3` で出陣すると、足軽3人の隊列がこの形で並びます。
 
-### Rex上の配置
+### 役割
 
-`/rex-shogun:deploy -n 3` で出陣すると、スキルが `shogun-deploy` を呼び、Rexに隊列用のセッションを作ります。`honjin` ウィンドウに将軍を置き、`jinchi` ウィンドウの左に家老と軍師、右に足軽3人を縦に並べます。出陣を命じた私のセッションの横には戦況ペインが開きます。
+役割はmulti-agent-shogunと同じです。将軍が殿（私）の依頼を受け、家老が任務に分けて割り振り、足軽が実行します。軍師は分析や設計と、足軽の成果の検分を受け持ちます。その仕組みは、次の図解の記事が分かりやすいです。
 
-### 書状のやり取り
+https://qiita.com/ditchcrimson/items/75a788bf48739eca5a9a
 
-役同士は書状でやり取りします。書状は宛先ごとのフォルダに置くMarkdownのファイルです。
+### multi-agent-shogunとの違い
 
-`shogun-send` で書状を置くと、宛先の入力欄が空であれば通知文を貼り付けてEnterを押し、宛先を起こします。見張り用の常駐プロセスはありません。宛先が確認画面を出しているときや、入力欄に打ちかけの文字があるときは通知を見送り、裏で30秒おきに10回まで打ち直します。宛先のターン終了時（Stopフック）と次のプロンプト送信時（UserPromptSubmitフック）にも、未読があれば知らせます。受け取った側は `shogun-inbox` で未読を読みます。
+役割は同じですが、隊列を動かす土台と、書状や戦況板の扱いを変えています。
 
-### 戦況板
+| | multi-agent-shogun | rex-shogun |
+| --- | --- | --- |
+| 隊列を動かす場所 | tmux | Rex |
+| 書状の形式 | YAML | Markdown |
+| 書状が届いたとき | 常駐プロセスがファイルの変更を見つけて宛先を起こす | 書状を送るコマンドがそのまま宛先を起こす |
+| 戦況板の見方 | `dashboard.md` をエディタなどで開く | ターミナルの横の戦況ペインに出る |
 
-戦況板は家老だけが書くMarkdownのファイル（`dashboard.md`）です。節は、将軍から届いた下命と、家老・軍師の「今と次」の2つだけです。足軽への割り振りと進み具合は、家老が別の任務帳（`tasks.md`）に付けます。任務帳は戦況ペインには出ません。
+### 使っているRexの仕組み
 
-殿の判断が要る事柄は、将軍が `shogun-ask` で別のファイルに載せます。私が戦況ペインで答えると、殿からの書状として将軍に届きます。
+隊列の操作には、Rexの `rex` コマンドを使っています。
+
+| やること | 使っている仕組み |
+|---|---|
+| 隊列を並べる | `rex new`・`rex window new`・`rex split` |
+| 宛先を指定する | ブロックのラベル |
+| 相手を起こす | `rex capture`・`rex send`・`rex send-key` |
+| 様子を知る | ブロックの `program_status` |
+
+`rex` コマンドの基本的な使い方は、[Rexの公式ドキュメント](https://www.superlogical.com/rex/docs/automate/cli)にまとまっています。
+
+通知は相手の入力欄が空のときだけ打ち込み、それ以外は裏で打ち直します。取りこぼした分は、ターンの終わりにフックが知らせます。
+
+役割はClaude Codeのスキルで渡します。各ブロックの `claude` は最初のプロンプトで `/rex-shogun:shogun` を実行し、スキルの中で自分の役の手引きを読みます。
 
 ### 戦況ペイン
 
-戦況ペインはClaude Codeのmod（プラグインのhooksモジュール）として作っています。ターミナルの横に開くペインで、隊列の顔ぶれと戦況板を5秒ごとに読み直して描きます。
+戦況ペインはClaude Codeのmod（プラグインのhooksモジュール）として作っています。ターミナルの横に開くペインで、隊列の顔ぶれと戦況板（`dashboard.md`）を5秒ごとに読み直して描きます。戦況板はmulti-agent-shogunと同じく、家老が状況をまとめるファイルです。
 
-最初の頃のペインは表示だけで、ペインからは何も操作できませんでした。見出しと中身が詰まっていて、どこからが戦況板なのか分かりにくい状態です。
+![見出しと入力欄のある戦況ペイン](pane-evolved.png)
 
-![最初の頃の戦況ペイン](pane-first.png)
-
-それでも、ターミナルの横に隊列の様子が常に出ている点は便利です。最初の感想は「shogunのmod、良さそう」でした。
-
-その後、節の見出しを罫線に載せ、将軍へ新しい依頼を送る入力欄を一番上に足しました。この時点で「見やすい！進化した」と感じました。
-
-![見出しと入力欄を足した戦況ペイン](pane-evolved.png)
-
-modからはトースト通知も出すことができます。ペインから将軍に依頼を送ると、次のように知らせてくれます。
-
-![ペインから依頼を送ったときの通知](toast.png)
-
-modで通知まで出すことができる点は面白いと感じました。
-
-### プラグインの構成
-
-プラグインのファイルは次のように分かれています。
-
-| 場所 | 中身 |
-|---|---|
-| `commands/` | `/rex-shogun:deploy`・`status`・`update`・`retreat` のスラッシュコマンド |
-| `skills/shogun/` | 各役の手引き。出陣時、各Claude Codeの最初のプロンプトで読み込ませる |
-| `bin/` | `shogun-deploy`・`shogun-send`・`shogun-status` などのシェルスクリプト |
-| `hooks/` | 未読を知らせるStop・UserPromptSubmitフック、役割を伝え直すSessionStartフック、戦況ペインのmod（`pane.tsx`） |
-
-戦況ペインは `shogun-status --json` の出力を読んで描きます。戦況板の書式は家老の手引き（`skills/shogun/references/karo.md`）に書いてあり、ペインはその書式を前提に読んでいます。
-
-## 本家との違い
-
-multi-agent-shogunとは、次の点を変えています。
-
-- tmuxの代わりにRexのセッション・ウィンドウ・ブロックを使い、セッションはIDで、宛先はブロックのラベルで指定する
-- 書状はYAMLのキューではなくMarkdownのファイルにし、見張りの常駐プロセスを置かない
-- ntfyでの通知、Claude Code以外のCLIへの切り替え、モデルの動的な切り替えは入れていない（足軽ごとのモデルは出陣時に固定する）
+ペインから将軍へ新しい依頼を送ることも、将軍に判断を求められたときに答えることもできます。
 
 ## おわりに
 
+噂で聞いたRexのマルチエージェントを、multi-agent-shogunの再現という形で試してみました。
+
+shogunのインパクトはやはり大きく、自分の手で動かしてみてよかったです！
+
 戦況ペインを一晩で直し続けた記録は、別の記事にまとめます。
+
+最後まで読んでいただき、ありがとうございました！
+
+## 参考文献
+
+- [rex-shogun](https://github.com/rin2yh/claude-code-plugins/tree/main/plugins/rex-shogun)
+- [Claude Code](https://claude.com/product/claude-code)
+- [Extend Claude with skills - Claude Code Docs](https://code.claude.com/docs/en/skills)
+- [Hooks reference - Claude Code Docs](https://code.claude.com/docs/en/hooks)
+- [Mods overview - Claude Code Docs](https://code.claude.com/docs/en/plugins/mods/overview)
+- [Rex](https://www.superlogical.com/rex)
+- [tmux](https://github.com/tmux/tmux)
+- [multi-agent-shogun](https://github.com/yohey-w/multi-agent-shogun)
+- [Claude Code を10体並べて「AI部下」にする multi-agent-shogun の仕組みを図解する](https://qiita.com/ditchcrimson/items/75a788bf48739eca5a9a)
+- [The CLI · Rex Docs](https://www.superlogical.com/rex/docs/automate/cli)
