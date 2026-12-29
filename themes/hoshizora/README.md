@@ -27,7 +27,7 @@ go run ./cmd/sky -at 2027-04-01T21:00         # 日時を変える
 
 トップページの記事一覧の下に、GitHub の草を星に見立てて並べる。画面に入ると流星群が降り、通った日に星が灯る。
 
-データは `data/contributions.json` で、CI がビルドのたびに `cmd/contributions` で作る（リポジトリには含めない）。手元で見るときは `mise run contributions` で取得する。ファイルがなければ、この欄は出ない。
+データは `data/contributions.json` で、CI がビルドのたびに `cmd/contributions` で作る（リポジトリには含めない）。手元で見るときは `mise run contributions` で取得する。ファイルがなければ、この欄は出ない。毎日の定期デプロイで取得に失敗したときは、デプロイを止めて前日の表示を残す。
 
 ## OGP 画像
 

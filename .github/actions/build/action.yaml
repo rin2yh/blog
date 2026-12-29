@@ -14,6 +14,10 @@ inputs:
     description: When 'true', build draft and future-dated content (adds --buildDrafts --buildFuture)
     required: false
     default: 'false'
+  require-contributions:
+    description: When 'true', fail the build if GitHub contributions cannot be fetched
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -62,12 +66,21 @@ runs:
         restore-keys:
           hugo-
 
-    # トップページの流星群に使う。取得できなければ、その欄を出さずにビルドを続ける
+    # トップページの流星群に使う。取得できなければ、その欄を出さずにビルドを続ける。
+    # require-contributions が 'true' ならビルドを止め、公開済みの表示を残す
     - name: Fetch GitHub contributions
       shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}
-      run: go run ./cmd/contributions || echo '::warning::GitHub のコントリビューションを取得できませんでした'
+        REQUIRED: ${{ inputs.require-contributions }}
+      run: |
+        if ! go run ./cmd/contributions; then
+          if [[ "${REQUIRED}" == "true" ]]; then
+            echo '::error::GitHub のコントリビューションを取得できないため、ビルドを止めます'
+            exit 1
+          fi
+          echo '::warning::GitHub のコントリビューションを取得できませんでした'
+        fi
 
     - name: Build the site
       shell: bash
