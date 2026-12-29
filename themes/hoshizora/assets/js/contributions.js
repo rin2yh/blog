@@ -15,7 +15,7 @@ const SIZES = [1.3, 2.2, 3.3, 4.8]; // 濃さ 1〜4 のにじみの直径（1 �
 const WHITE = [255, 255, 255];
 const TRACE = 420; // なぞった跡が消えるまでのミリ秒
 
-const clamp = (v) => Math.min(1, Math.max(0, v));
+const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * clamp(t));
 const between = (min, max) => min + Math.random() * (max - min);
 
@@ -60,7 +60,8 @@ const sprites = TINTS.map((tint, i) => {
   return sprite;
 });
 
-let width, height, cell, left, top, columns, visible, months;
+let width, height, cell, left, top, columns, months;
+let visible = []; // 画面の幅に収まる日
 let shower; // { from, end, meteors, origin, litAt }
 let done = false; // 流星群が降り終えたか
 let train; // 火球のあとに残る痕
@@ -149,7 +150,7 @@ const createShower = (now) => {
     meteors: [...near, ...far],
     litAt: ({ x, y }) => {
       const across = origin.x + (x - origin.x) * (middle - origin.y) / (y - origin.y);
-      const band = Math.min(count - 1, Math.max(0, Math.floor((across - begin) / gap)));
+      const band = clamp(Math.floor((across - begin) / gap), 0, count - 1);
       const m = near[band];
       const reach = Math.max(0, Math.hypot(x - origin.x, y - origin.y) - m.from) / m.speed;
       return m.at + reach + 110 + Math.abs(across - m.x) * 9;
@@ -201,7 +202,7 @@ const drawMeteor = (m, origin, t, now) => {
   ctx.rotate(m.angle);
   // 外側の淡いにじみから細い芯へ重ねる
   for (const [spread, alpha] of [[4.4, 0.018], [3.5, 0.025], [2.7, 0.04], [2, 0.07], [1.5, 0.14], [1, 1]]) {
-    const half = (light) => Math.max(0.32, Math.min(m.fireball ? 1.3 : 1.05, 0.3 + light * 0.62)) * spread;
+    const half = (light) => clamp(0.3 + light * 0.62, 0.32, m.fireball ? 1.3 : 1.05) * spread;
     const gradient = ctx.createLinearGradient(tail * length, 0, head * length, 0);
     points.forEach(({ light, glow, core }, i) => {
       gradient.addColorStop(i / steps, `rgba(${spread === 1 ? core : glow},${clamp(light * alpha * 1.25).toFixed(3)})`);
@@ -342,7 +343,7 @@ const point = (event) => {
   tip.hidden = !nearest;
   if (!nearest) return;
   tip.textContent = `${nearest.date.getUTCMonth() + 1}/${nearest.date.getUTCDate()} ${nearest.count} 件`;
-  tip.style.left = `${Math.min(width - tip.offsetWidth - EDGE, Math.max(EDGE, nearest.x - tip.offsetWidth / 2))}px`;
+  tip.style.left = `${clamp(nearest.x - tip.offsetWidth / 2, EDGE, width - tip.offsetWidth - EDGE)}px`;
   tip.style.top = `${top - cell / 2 - 34}px`;
 };
 const leave = () => {
@@ -357,9 +358,8 @@ canvas.addEventListener('pointermove', point);
 canvas.addEventListener('pointerleave', leave);
 canvas.addEventListener('pointercancel', leave);
 
-layout();
 if (calm) finish(performance.now());
-draw(performance.now());
+// 監視を始めると最初に一度呼ばれるので、初回の描画も兼ねる
 new ResizeObserver(() => {
   layout();
   draw(performance.now());

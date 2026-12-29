@@ -90,7 +90,7 @@ func run(ctx context.Context, endpoint, token, user, out string) error {
 	if err != nil {
 		return err
 	}
-	c, err := parse(user, body)
+	c, err := parse(body)
 	if err != nil {
 		return err
 	}
@@ -136,7 +136,7 @@ func fetch(ctx context.Context, endpoint, token, user string) ([]byte, error) {
 
 // parse は週ごとの応答を日の並びに直す。テーマは日付を Start からの日数で数えるため、
 // 抜けや重なりがあればエラーにする。
-func parse(user string, body []byte) (calendar, error) {
+func parse(body []byte) (calendar, error) {
 	var r response
 	if err := json.Unmarshal(body, &r); err != nil {
 		return calendar{}, err
@@ -145,7 +145,7 @@ func parse(user string, body []byte) (calendar, error) {
 		return calendar{}, fmt.Errorf("GitHub API のエラー: %s", r.Errors[0].Message)
 	}
 	if r.Data.User == nil {
-		return calendar{}, fmt.Errorf("ユーザーが見つかりません: %s", user)
+		return calendar{}, errors.New("ユーザーが見つかりません")
 	}
 
 	source := r.Data.User.ContributionsCollection.ContributionCalendar

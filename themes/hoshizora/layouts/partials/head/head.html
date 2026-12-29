@@ -36,7 +36,7 @@
 <link rel="preload" href="{{ $font.RelPermalink }}" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:'Zen Kurenaido';font-display:swap;src:url('{{ $font.RelPermalink }}') format('woff2')}</style>
 
-{{- /* JS。hoshizora 自身のものは、トップの空を回す sky.js だけ。 */ -}}
+{{- /* JS。hoshizora 自身のものは、トップの空を回す sky.js と、partials/contributions.html が読み込む contributions.js。 */ -}}
 {{- $js := slice "js/liquid-glass.js" "js/toc.js" "js/mobile-actions.js" "js/copy-code.js" "js/progress.js" -}}
 {{- $parts = slice -}}
 {{- range $js }}{{ $parts = $parts | append (resources.Get .) }}{{ end -}}
