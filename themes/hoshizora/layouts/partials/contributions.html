@@ -3,13 +3,11 @@
 {{- with hugo.Data.contributions -}}
 <section class="contributions" aria-labelledby="contributions-title">
   <h2 class="section-title" id="contributions-title">{{ T "contributions" }}</h2>
-  <p class="contributions__total">
-    <a href="https://github.com/{{ .user }}" target="_blank" rel="noopener noreferrer">GitHub</a>{{ T "contributionsTotal" (dict "Total" (lang.FormatNumber 0 .total)) }}
-  </p>
   <div class="contributions__sky" id="contributions">
     <canvas role="img" aria-label="{{ T "contributionsLabel" }}"></canvas>
     <span class="contributions__tip" hidden></span>
   </div>
+  <p class="contributions__total">{{ T "contributionsTotal" (dict "Total" (lang.FormatNumber 0 .total)) }}</p>
 </section>
 {{- with resources.Get "js/contributions.js" | js.Build (dict "format" "esm" "minify" true "params" (dict "start" .start "days" .days)) | fingerprint }}
 <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>

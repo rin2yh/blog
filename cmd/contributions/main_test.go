@@ -55,7 +55,7 @@ func TestRun(t *testing.T) {
 	if err := json.Unmarshal(b, &got); err != nil {
 		t.Fatal(err)
 	}
-	want := calendar{User: "rin2yh", Total: 13, Start: "2026-12-30", Days: [][2]int{{0, 0}, {1, 1}, {12, 4}}}
+	want := calendar{Total: 13, Start: "2026-12-30", Days: [][2]int{{0, 0}, {1, 1}, {12, 4}}}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("run() mismatch (-want +got):\n%s", diff)
 	}

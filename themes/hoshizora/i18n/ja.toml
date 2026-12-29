@@ -11,7 +11,7 @@ other = "記事はまだありません。"
 other = "GitHub Contribution"
 
 [contributionsTotal]
-other = "での活動は、この 1 年で {{ .Total }} 件"
+other = "直近 1 年で {{ .Total }} 件"
 
 [contributionsLabel]
 other = "日ごとの活動の多さを星の明るさで表した図"

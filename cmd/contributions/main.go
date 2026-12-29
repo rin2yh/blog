@@ -43,7 +43,6 @@ var levels = map[string]int{
 
 // calendar はテーマが読むデータ。Days は Start から 1 日ずつ並ぶ。
 type calendar struct {
-	User  string   `json:"user"`
 	Total int      `json:"total"`
 	Start string   `json:"start"` // YYYY-MM-DD
 	Days  [][2]int `json:"days"`  // 件数と、0〜4 の濃さ
@@ -150,7 +149,7 @@ func parse(user string, body []byte) (calendar, error) {
 	}
 
 	source := r.Data.User.ContributionsCollection.ContributionCalendar
-	c := calendar{User: user, Total: source.TotalContributions}
+	c := calendar{Total: source.TotalContributions}
 	var next time.Time
 	for _, week := range source.Weeks {
 		for _, day := range week.ContributionDays {

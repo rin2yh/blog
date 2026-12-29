@@ -148,9 +148,7 @@ img { max-width: 100%; height: auto; }
 /* GitHub の草。流星が降った日に星が灯る */
 .contributions { margin-top: 64px; }
 .contributions__total { margin: 0; color: var(--ink-soft); font-size: 14px; }
-.contributions__total a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-.contributions__total a:hover { color: var(--star-warm); }
-.contributions > :is(.section-title, .contributions__total) { position: relative; z-index: 1; width: fit-content; }
+.contributions .section-title { position: relative; z-index: 1; width: fit-content; }
 /* 見出しの後ろと左右へ広げて流星を長く見せる。--edge と文字の色は contributions.js も読む */
 .contributions__sky { --edge: 20px; position: relative; height: 280px; margin: -110px calc(-1 * var(--edge)) 0; color: var(--ink-soft); }
 .contributions__sky canvas {
