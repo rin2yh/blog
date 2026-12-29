@@ -108,6 +108,9 @@ img { max-width: 100%; height: auto; }
   /* 目次と共有は画面下のボタン（mobile-actions）から開く */
   .page__aside :is(.toc, .twitter-share) { display: none; }
 }
+/* 閉じたメニューも透明なまま場所を取るので、下にあるスライドやリンクを押せるように素通しする */
+.mobile-actions { pointer-events: none; }
+.mobile-actions__fab { pointer-events: auto; }
 
 .page-title { margin: 0 0 16px; font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.5; }
 .section-title, .widget__title, .toc__title, .twitter-share__title {
