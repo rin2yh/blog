@@ -75,13 +75,11 @@ https://qiita.com/ditchcrimson/items/75a788bf48739eca5a9a
 
 `rex` コマンドの基本的な使い方は、[Rexの公式ドキュメント](https://www.superlogical.com/rex/docs/automate/cli)にまとまっています。
 
-通知は相手の入力欄が空のときだけ打ち込み、それ以外は裏で打ち直します。取りこぼした分は、ターンの終わりにフックが知らせます。
-
 役割はClaude Codeのスキルで渡します。各ブロックの `claude` は最初のプロンプトで `/rex-shogun:shogun` を実行し、スキルの中で自分の役の手引きを読みます。
 
 ### 戦況ペイン
 
-戦況ペインはClaude Codeのmod（プラグインのhooksモジュール）として作っています。ターミナルの横に開くペインで、隊列の顔ぶれと戦況板（`dashboard.md`）を5秒ごとに読み直して描きます。戦況板はmulti-agent-shogunと同じく、家老が状況をまとめるファイルです。
+戦況ペインはClaude Codeのmod（プラグインのhooksモジュール）として作っています。ターミナルの横に開くペインで、隊列の顔ぶれと戦況板（`dashboard.md`）を5秒ごとに読み直して描画します。（戦況板はmulti-agent-shogunと同じく、家老が状況をまとめるファイル）
 
 ![見出しと入力欄のある戦況ペイン](pane-evolved.png)
 
