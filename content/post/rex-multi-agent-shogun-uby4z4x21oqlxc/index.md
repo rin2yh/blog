@@ -1,4 +1,5 @@
 +++
+date = '2026-12-30T11:24:21+09:00'
 draft = false
 title = 'Rex Terminalでmulti-agent-shogunを再現してみた！'
 categories = ['tech']
