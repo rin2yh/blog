@@ -1,5 +1,5 @@
 +++
-draft = true
+draft = false
 title = '2026年振り返り'
 categories = ['idea']
 tags = ['career', 'conference']
