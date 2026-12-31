@@ -1,4 +1,5 @@
 +++
+date = '2026-12-31T19:51:49+09:00'
 draft = false
 title = '2026年振り返り'
 categories = ['idea']
