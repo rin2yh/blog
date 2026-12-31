@@ -2,7 +2,7 @@
 draft = false
 title = '2026年振り返り'
 categories = ['idea']
-tags = ['career', 'conference']
+tags = ['career']
 +++
 
 <!-- textlint-disable ja-technical-writing/ja-no-successive-word, ja-technical-writing/ja-no-mixed-period, ja-technical-writing/ja-no-weak-phrase, ja-technical-writing/no-doubled-joshi, ja-spacing/ja-space-between-half-and-full-width -->
