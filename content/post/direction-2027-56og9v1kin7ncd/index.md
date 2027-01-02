@@ -28,11 +28,7 @@ tags = ['career']
 
 今回が初開催なので、まずは無事に開催すること。そして、トラブルなく終わらせること。この2つを達成したいなと思っています。
 
-<!-- textlint-disable ja-technical-writing/ja-no-mixed-period -->
-
 現時点でタスクは山盛りです。各方面の方々にはご心配及びご迷惑をおかけしており申し訳ありませんが、続報をお待ちください 🙏
-
-<!-- textlint-enable ja-technical-writing/ja-no-mixed-period -->
 
 公式Xはこちらです。
 
