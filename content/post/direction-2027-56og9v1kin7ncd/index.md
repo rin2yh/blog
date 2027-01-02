@@ -1,6 +1,6 @@
 +++
 draft = false
-title = '2027年の方向性'
+title = '2027年の抱負'
 categories = ['idea']
 tags = ['career']
 +++
