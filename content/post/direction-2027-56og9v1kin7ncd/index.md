@@ -5,7 +5,7 @@ categories = ['idea']
 tags = ['career']
 +++
 
-<!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-joshi -->
+<!-- textlint-disable ja-technical-writing/ja-no-mixed-period -->
 
 ## はじめに
 
@@ -22,7 +22,7 @@ tags = ['career']
 
 ## 方向性1: コミュニティ貢献を深める
 
-昨年は、Go Conference 2026のスタッフを企画段階から手伝わせていただくなど、運営サイドとしてもコミュニティに関わるようになりました。ただ、目の前のことに精一杯で、全体像はまだ見えていない感覚があります。今年は、もう一段深いところまで関わって、コミュニティに貢献していきたいです。
+昨年は、Go Conference 2026のスタッフを企画段階から手伝わせていただくなど、運営サイドとしてもコミュニティに関わり始めました。ただ、目の前のことに精一杯で、全体像はまだ見えていない感覚があります。今年は、もう一段深いところまで関わって、コミュニティに貢献していきたいです。
 
 まずは、GopherCon Japanをやり切ります。
 
@@ -50,6 +50,6 @@ https://x.com/GopherConJP
 
 ## おわりに
 
-GopherCon Japanも資格も、おおむね上半期で終わりそうではあるのですが、下半期の話は上半期の中盤くらいから考えていきたいです。
+GopherCon Japanと資格は、おおむね上半期で終わりそうではあるのですが、下半期の話は上半期の中盤くらいから考えていきたいです。
 
 今年もよろしくお願いします！
