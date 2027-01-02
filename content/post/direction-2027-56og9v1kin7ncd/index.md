@@ -5,8 +5,6 @@ categories = ['idea']
 tags = ['career']
 +++
 
-<!-- textlint-disable ja-technical-writing/ja-no-mixed-period -->
-
 ## はじめに
 
 あけましておめでとうございます！
@@ -30,7 +28,11 @@ tags = ['career']
 
 今回が初開催なので、まずは無事に開催すること。そして、トラブルなく終わらせること。この2つを達成したいなと思っています。
 
+<!-- textlint-disable ja-technical-writing/ja-no-mixed-period -->
+
 現時点でタスクは山盛りです。各方面の方々にはご心配及びご迷惑をおかけしており申し訳ありませんが、続報をお待ちください 🙏
+
+<!-- textlint-enable ja-technical-writing/ja-no-mixed-period -->
 
 公式Xはこちらです。
 
@@ -40,11 +42,11 @@ https://x.com/GopherConJP
 
 [振り返り](https://rin2yh.com/post/reflect-2026-nllfp5t6q86n0y/)にも書いた通り、将来的にはシステム全体を1人で見られるようになりたいです。
 
-<!-- textlint-disable ja-technical-writing/max-ten, ja-technical-writing/ja-no-redundant-expression -->
+<!-- textlint-disable ja-technical-writing/max-ten -->
 
-ただ、今の私がわかることはアプリケーションレベルの話が大半です。その要因はクラウドに関する知識や実践の不足であると考えています。昨年からずっとやるべきとは思っていました。しかし、他にもやりたいことがあったり、アプリ設計のレベルで弱いところがあって、クラウドに挑むレベルには至っていなかったりと、色々逃げる理由がありました。今年はそんな理由が存在しないので、アプリとクラウドで複利のような形で設計力を上げられたらと思っています。
+ただ、今の私がわかることはアプリケーションレベルの話が大半です。その要因はクラウドに関する知識や実践の不足だと考えています。昨年からずっとやるべきとは思っていました。しかし、他にもやりたいことがあったり、アプリ設計のレベルで弱いところがあって、クラウドに挑むレベルには至っていなかったりと、色々逃げる理由がありました。今年はそんな理由が存在しないので、アプリとクラウドで複利のような形で設計力を上げられたらと思っています。
 
-<!-- textlint-enable ja-technical-writing/max-ten, ja-technical-writing/ja-no-redundant-expression -->
+<!-- textlint-enable ja-technical-writing/max-ten -->
 
 そこで、上半期中にGoogle CloudのProfessional Cloud Architectの取得を目指します。
 
